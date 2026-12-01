@@ -1,6 +1,358 @@
+// ==========================================
+// BCPD — СИСТЕМА РАССЛЕДОВАНИЯ
+// ==========================================
+
+const BCPD_READ_KEY = "bridgeCreekReadDocuments";
+const BCPD_ROOT = new URL("../", document.currentScript.src);
+
+const BCPD_STAGE_NAMES = [
+  "",
+  "Пролог",
+  "Тело",
+  "Её жизнь",
+  "Конфликт",
+  "Стрельба",
+  "Велосипед",
+  "Священник",
+  "Синий фургон",
+  "Новые обстоятельства",
+  "Финал"
+];
+
+// ==========================================
+// ПРОСМОТРЕННЫЕ МАТЕРИАЛЫ
+// ==========================================
+
+function bcpdReadDocuments() {
+  try {
+    const values = JSON.parse(
+      localStorage.getItem(BCPD_READ_KEY) || "[]"
+    );
+
+    return new Set(Array.isArray(values) ? values : []);
+  } catch (error) {
+    return new Set();
+  }
+}
+
+function bcpdDocumentKey(path) {
+  return new URL(path, location.href).pathname;
+}
+
+function bcpdEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function bcpdLoadData(name) {
+  const response = await fetch(
+    new URL("data/" + name + ".json?v=" + Date.now(), BCPD_ROOT)
+  );
+
+  if (!response.ok) {
+    throw new Error("Не удалось загрузить " + name);
+  }
+
+  return response.json();
+}
+
+function bcpdVisibleItems(items) {
+  return items.filter(item =>
+    Number(item.level) <= getProgress() &&
+    Number(item.level) < 99
+  );
+}
+
+// ==========================================
+// ОФОРМЛЕНИЕ АРХИВА
+// ==========================================
+
+function bcpdInstallArchiveStyles() {
+  if (document.getElementById("bcpdArchiveStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "bcpdArchiveStyles";
+
+  style.textContent = `
+    .bcpd-stage {
+      min-width: 0;
+      border: 1px solid #334155;
+      background: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .bcpd-stage[open] {
+      border-color: #315fae;
+    }
+
+    .bcpd-stage > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      color: #e2e8f0;
+    }
+
+    .bcpd-stage > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .bcpd-stage > summary::after {
+      content: '▸';
+      color: #60a5fa;
+      font-size: 20px;
+    }
+
+    .bcpd-stage[open] > summary::after {
+      content: '▾';
+    }
+
+    .bcpd-stage > summary:focus-visible {
+      outline: 2px solid #60a5fa;
+      outline-offset: -2px;
+    }
+
+    .bcpd-stage-title {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bcpd-stage-title small {
+      display: block;
+      color: #60a5fa;
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .bcpd-stage-count {
+      color: #94a3b8;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .bcpd-stage-count.has-unread {
+      color: #93c5fd;
+      font-weight: bold;
+    }
+
+    .bcpd-stage-body {
+      padding: 0 12px 12px;
+      min-width: 0;
+    }
+
+    .bcpd-stage-body .evidence-item {
+      margin: 10px 0 0;
+    }
+
+    .bcpd-stage-body .evidence-item.bcpd-unread {
+      border-left: 4px solid #60a5fa;
+    }
+
+    .bcpd-stage-body .journal-item:last-child {
+      border-bottom: 0;
+    }
+
+    .bcpd-read-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      color: #94a3b8;
+      margin: 0 0 6px;
+    }
+
+    .bcpd-unread .bcpd-read-label {
+      color: #93c5fd;
+    }
+
+    .bcpd-archive-total {
+      color: #93c5fd;
+      font-size: 13px;
+      margin: 0 0 12px;
+    }
+
+    .bcpd-desktop-count {
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 480px) {
+      .bcpd-stage > summary {
+        padding: 12px 10px;
+        gap: 8px;
+      }
+
+      .bcpd-stage-body {
+        padding: 0 7px 7px;
+      }
+
+      .bcpd-stage-count {
+        font-size: 11px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+// ==========================================
+// СВОРАЧИВАЕМЫЕ ЭТАПЫ
+// ==========================================
+
+function bcpdStage(level, isLatest) {
+  const group = document.createElement("details");
+
+  group.className = "bcpd-stage";
+  group.dataset.level = level;
+  group.open = isLatest;
+
+  group.innerHTML = `
+    <summary>
+      <span class="bcpd-stage-title">
+        <small>ЭТАП ${level}</small>
+        <strong>
+          ${bcpdEscape(BCPD_STAGE_NAMES[level] || "Материалы")}
+        </strong>
+      </span>
+
+      <span class="bcpd-stage-count"></span>
+    </summary>
+
+    <div class="bcpd-stage-body"></div>
+  `;
+
+  return group;
+}
+
+function bcpdLevels(items) {
+  return [...new Set(
+    items.map(item => Number(item.level))
+  )].sort((a, b) => b - a);
+}
+
+function bcpdUpdateArchiveReadStatus() {
+  const list = document.getElementById("evidenceList");
+
+  if (!list) return;
+
+  const read = bcpdReadDocuments();
+  let total = 0;
+
+  list.querySelectorAll(".bcpd-stage").forEach(group => {
+    const cards = [
+      ...group.querySelectorAll("[data-document-key]")
+    ];
+
+    let unread = 0;
+
+    cards.forEach(card => {
+      const isUnread = !read.has(card.dataset.documentKey);
+
+      if (isUnread) unread++;
+
+      card.classList.toggle("bcpd-unread", isUnread);
+
+      card.querySelector(".bcpd-read-label").textContent =
+        isUnread ? "● НЕПРОСМОТРЕНО" : "✓ Просмотрено";
+    });
+
+    total += unread;
+
+    const count = group.querySelector(".bcpd-stage-count");
+
+    count.textContent = unread
+      ? `Новых: ${unread} / ${cards.length}`
+      : `Материалов: ${cards.length}`;
+
+    count.classList.toggle("has-unread", unread > 0);
+  });
+
+  const totalBox = list.querySelector(".bcpd-archive-total");
+
+  if (totalBox) {
+    totalBox.textContent =
+      `Непросмотренных документов: ${total}`;
+  }
+}
+
+function bcpdMarkDocumentRead(path) {
+  const read = bcpdReadDocuments();
+
+  read.add(bcpdDocumentKey(path));
+
+  localStorage.setItem(
+    BCPD_READ_KEY,
+    JSON.stringify([...read])
+  );
+
+  bcpdUpdateArchiveReadStatus();
+  bcpdUpdateDesktopEvidenceCount();
+}
+
+// ==========================================
+// СЧЁТЧИК НА РАБОЧЕМ СТОЛЕ
+// ==========================================
+
+async function bcpdUpdateDesktopEvidenceCount() {
+  const card = [...document.querySelectorAll(".app-card")]
+    .find(card =>
+      card.querySelector("h2")?.textContent.trim() === "Архив улик"
+    );
+
+  if (!card) return;
+
+  try {
+    const items = bcpdVisibleItems(
+      await bcpdLoadData("evidence")
+    );
+
+    const read = bcpdReadDocuments();
+
+    const unread = items.filter(item =>
+      !read.has(
+        bcpdDocumentKey(new URL(item.file, BCPD_ROOT))
+      )
+    ).length;
+
+    let label = card.querySelector(".bcpd-desktop-count");
+
+    if (!label) {
+      bcpdInstallArchiveStyles();
+
+      label = document.createElement("p");
+      label.className = "bcpd-desktop-count";
+
+      card.insertBefore(
+        label,
+        card.querySelector("button")
+      );
+    }
+
+    label.textContent = unread
+      ? `Непросмотренных: ${unread}`
+      : "Все документы просмотрены";
+
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// ==========================================
+// ПРОГРЕСС РАССЛЕДОВАНИЯ
+// ==========================================
 
 function getProgress() {
-  return Number(localStorage.getItem("bridgeCreekProgress")) || 1;
+  return Number(
+    localStorage.getItem("bridgeCreekProgress")
+  ) || 1;
 }
 
 function saveProgress(level) {
@@ -11,6 +363,10 @@ function saveProgress(level) {
   }
 }
 
+// ==========================================
+// ТЕРМИНАЛ ДОСТУПА
+// ==========================================
+
 async function checkAccessCode() {
   const input = document.getElementById("accessCode");
   const result = document.getElementById("accessResult");
@@ -18,12 +374,19 @@ async function checkAccessCode() {
   const code = input.value.trim().toUpperCase();
 
   if (!code) {
-    result.innerHTML = `<div class="error-box">Введите код доступа.</div>`;
+    result.innerHTML = `
+      <div class="error-box">
+        Введите код доступа.
+      </div>
+    `;
+
     return;
   }
 
   try {
-    const response = await fetch("../data/envelopes.json?v=" + Date.now());
+    const response = await fetch(
+      "../data/envelopes.json?v=" + Date.now()
+    );
 
     if (!response.ok) {
       throw new Error("Файл envelopes.json не найден");
@@ -31,10 +394,11 @@ async function checkAccessCode() {
 
     const envelopes = await response.json();
 
-    const found = envelopes.find(item => item.code.toUpperCase() === code);
+    const found = envelopes.find(
+      item => item.code.toUpperCase() === code
+    );
 
     if (found) {
-
       const currentLevel = getProgress();
 
       if (found.id > currentLevel + 1) {
@@ -45,55 +409,70 @@ async function checkAccessCode() {
             <p>Сначала откройте предыдущий конверт.</p>
           </div>
         `;
+
         return;
       }
 
       saveProgress(found.id);
 
       if (found.id === 9) {
-  setTimeout(() => {
-    showBCPDAlert(
-      "ОБНАРУЖЕНЫ ПРОТИВОРЕЧИЯ",
-      "Новые материалы противоречат текущей версии расследования.\n\nРекомендуется повторно изучить все документы по делу перед вынесением окончательного заключения.",
-      "warning"
-    );
-  }, 500);
-}
+        setTimeout(() => {
+          showBCPDAlert(
+            "ОБНАРУЖЕНЫ ПРОТИВОРЕЧИЯ",
+            "Новые материалы противоречат текущей версии расследования.\n\nРекомендуется повторно изучить все документы по делу перед вынесением окончательного заключения.",
+            "warning"
+          );
+        }, 500);
+      }
 
-if (found.id === 10) {
-  setTimeout(() => {
-    showBCPDAlert(
-      "ВСЕ ДОКАЗАТЕЛЬСТВА СОБРАНЫ",
-      "Система BCPD ожидает официального заключения детектива.\n\nПеред подтверждением заключения убедитесь, что ваша версия подтверждается собранными доказательствами.",
-      "info"
-    );
-  }, 500);
-}
+      if (found.id === 10) {
+        setTimeout(() => {
+          showBCPDAlert(
+            "ВСЕ ДОКАЗАТЕЛЬСТВА СОБРАНЫ",
+            "Система BCPD ожидает официального заключения детектива.\n\nПеред подтверждением заключения убедитесь, что ваша версия подтверждается собранными доказательствами.",
+            "info"
+          );
+        }, 500);
+      }
 
       result.innerHTML = `
         <div class="success-box">
+
           <h2>НОВЫЕ МАТЕРИАЛЫ ДОБАВЛЕНЫ</h2>
+
           <h3>${found.title}</h3>
+
           <p>${found.description}</p>
-          <p>Прогресс расследования: ${found.progress}%</p>
+
+          <p>
+            Прогресс расследования: ${found.progress}%
+          </p>
 
           <ul class="unlock-list">
-            ${found.unlocks.map(item => `<li>✓ ${item}</li>`).join("")}
+            ${found.unlocks.map(item =>
+              `<li>✓ ${item}</li>`
+            ).join("")}
           </ul>
 
-          <button onclick="location.href='desktop.html'">Перейти к расследованию</button>
+          <button onclick="location.href='desktop.html'">
+            Перейти к расследованию
+          </button>
+
         </div>
       `;
 
     } else {
+
       result.innerHTML = `
         <div class="error-box">
-          Код доступа не найден. Проверьте конверт и попробуйте снова.
+          Код доступа не найден.
+          Проверьте конверт и попробуйте снова.
         </div>
       `;
     }
 
   } catch (error) {
+
     result.innerHTML = `
       <div class="error-box">
         Ошибка загрузки кодов: ${error.message}
@@ -101,6 +480,10 @@ if (found.id === 10) {
     `;
   }
 }
+
+// ==========================================
+// БАЗА ПОДОЗРЕВАЕМЫХ
+// ==========================================
 
 async function loadSuspects() {
   const grid = document.getElementById("suspectsGrid");
@@ -113,27 +496,57 @@ async function loadSuspects() {
 
   suspects.forEach(person => {
     if (person.unlockLevel <= progress) {
+
       grid.innerHTML += `
         <div class="card">
-          <img src="assets/images/${person.photo}" alt="${person.name}">
+
+          <img
+            src="assets/images/${person.photo}"
+            alt="${person.name}"
+          >
+
           <div class="info">
-            <span class="tag blue">${person.role}</span>
+
+            <span class="tag blue">
+              ${person.role}
+            </span>
+
             <h2>${person.name}</h2>
-            <p><strong>Возраст:</strong> ${person.age}</p>
+
+            <p>
+              <strong>Возраст:</strong> ${person.age}
+            </p>
+
             <p>${person.description}</p>
 
-            <button onclick="openSuspect('${person.id}')">Открыть досье</button>
+            <button onclick="openSuspect('${person.id}')">
+              Открыть досье
+            </button>
+
           </div>
         </div>
       `;
+
     } else {
+
       grid.innerHTML += `
         <div class="card locked-card suspect-locked">
+
           <div class="locked-silhouette">?</div>
+
           <div class="info">
-            <span class="tag gray">ЗАБЛОКИРОВАНО</span>
+
+            <span class="tag gray">
+              ЗАБЛОКИРОВАНО
+            </span>
+
             <h2>Личность не установлена</h2>
-            <p>Досье скрыто. Требуется новый код доступа.</p>
+
+            <p>
+              Досье скрыто.
+              Требуется новый код доступа.
+            </p>
+
           </div>
         </div>
       `;
@@ -141,15 +554,27 @@ async function loadSuspects() {
   });
 }
 
+// ==========================================
+// РАБОЧИЙ СТОЛ
+// ==========================================
+
 function updateDesktopProgress() {
-  const progressText = document.getElementById("progressText");
+  const progressText =
+    document.getElementById("progressText");
+
   const level = getProgress();
   const percent = level * 10;
 
   if (progressText) {
     progressText.textContent = percent + "%";
+
+    bcpdUpdateDesktopEvidenceCount();
   }
 }
+
+// ==========================================
+// СБРОС РАССЛЕДОВАНИЯ
+// ==========================================
 
 function resetProgress() {
 
@@ -183,7 +608,10 @@ function resetProgress() {
       box-sizing: border-box;
     ">
 
-      <p style="color: #94a3b8; letter-spacing: 2px;">
+      <p style="
+        color: #94a3b8;
+        letter-spacing: 2px;
+      ">
         BCPD • SYSTEM WARNING
       </p>
 
@@ -213,8 +641,10 @@ function resetProgress() {
           Отмена
         </button>
 
-        <button id="confirmReset"
-          style="background: #991b1b;">
+        <button
+          id="confirmReset"
+          style="background: #991b1b;"
+        >
           Подтвердить сброс
         </button>
 
@@ -234,6 +664,7 @@ function resetProgress() {
     localStorage.removeItem("bridgeCreekProgress");
     localStorage.removeItem("finalUnlocked");
     localStorage.removeItem("selectedSuspect");
+    localStorage.removeItem(BCPD_READ_KEY);
 
     modal.remove();
 
@@ -246,18 +677,28 @@ function resetProgress() {
     setTimeout(() => {
       location.reload();
     }, 3000);
-
   };
 }
 
+// ==========================================
+// БЛОКИРОВКА РАЗДЕЛОВ
+// ==========================================
+
 function updateLockedSections() {
   const level = getProgress();
-  const sections = document.querySelectorAll(".locked-section");
+
+  const sections = document.querySelectorAll(
+    ".locked-section"
+  );
 
   sections.forEach(section => {
     const unlockLevel = Number(section.dataset.unlock);
+
     const tag = section.querySelector(".tag");
-    const button = section.querySelector(".section-button");
+
+    const button = section.querySelector(
+      ".section-button"
+    );
 
     if (level >= unlockLevel) {
       section.classList.add("unlocked");
@@ -279,64 +720,180 @@ function updateLockedSections() {
   });
 }
 
+// ==========================================
+// ЖУРНАЛ РАССЛЕДОВАНИЯ
+// ==========================================
+
 async function loadTimeline() {
   const list = document.getElementById("timelineList");
+
   if (!list) return;
 
-  const progress = getProgress();
+  bcpdInstallArchiveStyles();
 
-  const response = await fetch("../data/timeline.json");
-  const timeline = await response.json();
+  try {
+    const timeline = bcpdVisibleItems(
+      await bcpdLoadData("timeline")
+    );
 
-  list.innerHTML = "";
+    list.innerHTML = "";
 
-  timeline.forEach(item => {
-    if (item.level <= progress) {
-      list.innerHTML += `
+    bcpdLevels(timeline).forEach((level, index) => {
+
+      const group = bcpdStage(level, index === 0);
+
+      const items = timeline.filter(
+        item => Number(item.level) === level
+      );
+
+      group.querySelector(
+        ".bcpd-stage-count"
+      ).textContent = `Записей: ${items.length}`;
+
+      group.querySelector(
+        ".bcpd-stage-body"
+      ).innerHTML = items.map(item => `
+
         <div class="journal-item">
-          <div class="journal-time">${item.time}</div>
-          <div>
-            <h3>${item.title}</h3>
-            <p>${item.text}</p>
+
+          <div class="journal-time">
+            ${bcpdEscape(item.time)}
           </div>
+
+          <div>
+            <h3>${bcpdEscape(item.title)}</h3>
+            <p>${bcpdEscape(item.text)}</p>
+          </div>
+
         </div>
-      `;
+
+      `).join("");
+
+      list.appendChild(group);
+    });
+
+    if (!timeline.length) {
+      list.textContent = "Записей пока нет.";
     }
-  });
+
+  } catch (error) {
+    list.textContent =
+      "Не удалось загрузить журнал. Обновите страницу.";
+
+    console.error(error);
+  }
 }
+
+// ==========================================
+// АРХИВ УЛИК
+// ==========================================
 
 async function loadEvidence() {
   const list = document.getElementById("evidenceList");
+
   if (!list) return;
 
-  const progress = getProgress();
+  bcpdInstallArchiveStyles();
 
-  const response = await fetch("data/evidence.json?v=" + Date.now());
-  const evidence = await response.json();
+  try {
+    const evidence = bcpdVisibleItems(
+      await bcpdLoadData("evidence")
+    );
 
-  list.innerHTML = "";
+    const read = bcpdReadDocuments();
 
-  evidence.forEach(item => {
-    if (item.level <= progress) {
-      list.innerHTML += `
-        <div class="evidence-item">
-          <div class="evidence-type">${item.type}</div>
+    list.innerHTML = `
+      <p
+        class="bcpd-archive-total"
+        aria-live="polite"
+      ></p>
+    `;
+
+    bcpdLevels(evidence).forEach((level, index) => {
+
+      const group = bcpdStage(level, index === 0);
+
+      const items = evidence.filter(
+        item => Number(item.level) === level
+      );
+
+      const key = item =>
+        bcpdDocumentKey(
+          new URL(item.file, BCPD_ROOT)
+        );
+
+      items.sort((a, b) =>
+        Number(read.has(key(a))) -
+        Number(read.has(key(b)))
+      );
+
+      items.forEach(item => {
+
+        const card = document.createElement("div");
+
+        card.className = "evidence-item";
+        card.dataset.documentKey = key(item);
+
+        card.innerHTML = `
+
+          <div class="evidence-type">
+            ${bcpdEscape(item.type)}
+          </div>
+
           <div>
-            <h2>${item.title}</h2>
-            <p>${item.description}</p>
-            <span>${item.status}</span>
-            <button onclick="openDocument('${item.file}', '${item.title}')">
+
+            <div class="bcpd-read-label"></div>
+
+            <h2>${bcpdEscape(item.title)}</h2>
+
+            <p>${bcpdEscape(item.description)}</p>
+
+            <span>${bcpdEscape(item.status)}</span>
+
+            <button type="button">
               Открыть документ
             </button>
+
           </div>
-        </div>
-      `;
-    }
-  });
+
+        `;
+
+        card.querySelector("button").onclick = () => {
+
+          openDocument(
+            new URL(item.file, BCPD_ROOT).href,
+            item.title
+          );
+        };
+
+        group.querySelector(
+          ".bcpd-stage-body"
+        ).appendChild(card);
+
+      });
+
+      list.appendChild(group);
+
+    });
+
+    bcpdUpdateArchiveReadStatus();
+
+  } catch (error) {
+
+    list.textContent =
+      "Не удалось загрузить архив. Обновите страницу.";
+
+    console.error(error);
+  }
 }
+
+// ==========================================
+// ГАЗЕТНЫЙ АРХИВ
+// ==========================================
 
 async function loadNews() {
   const list = document.getElementById("newsList");
+
   if (!list) return;
 
   const progress = getProgress();
@@ -347,35 +904,57 @@ async function loadNews() {
   list.innerHTML = "";
 
   news.forEach(item => {
+
     if (item.level <= progress) {
+
       list.innerHTML += `
         <article class="news-card">
-          <div class="news-date">${item.date}</div>
+
+          <div class="news-date">
+            ${item.date}
+          </div>
+
           <h2>${item.title}</h2>
-          <p class="news-source">${item.source}</p>
+
+          <p class="news-source">
+            ${item.source}
+          </p>
+
           <p>${item.text}</p>
+
         </article>
       `;
     }
   });
 }
 
+// ==========================================
+// ОТКРЫТИЕ ДОСЬЕ
+// ==========================================
+
 function openSuspect(id) {
   localStorage.setItem("selectedSuspect", id);
+
   location.href = "pages/suspect-profile.html";
 }
 
 async function loadSuspectProfile() {
   const box = document.getElementById("suspectProfile");
+
   if (!box) return;
 
   const id = localStorage.getItem("selectedSuspect");
   const progress = getProgress();
 
-  const response = await fetch("../data/suspects.json?v=" + Date.now());
+  const response = await fetch(
+    "../data/suspects.json?v=" + Date.now()
+  );
+
   const suspects = await response.json();
 
-  const person = suspects.find(item => item.id === id);
+  const person = suspects.find(
+    item => item.id === id
+  );
 
   if (!person) {
     box.innerHTML = "<p>Досье не найдено.</p>";
@@ -387,11 +966,16 @@ async function loadSuspectProfile() {
     return;
   }
 
-  const visibleConnections = (person.connections || []).filter(name => {
-    const relatedPerson = suspects.find(item => item.name === name);
+  const visibleConnections = (person.connections || [])
+    .filter(name => {
 
-    return relatedPerson && relatedPerson.unlockLevel <= progress;
-  });
+      const relatedPerson = suspects.find(
+        item => item.name === name
+      );
+
+      return relatedPerson &&
+        relatedPerson.unlockLevel <= progress;
+    });
 
   const visibleUpdates = (person.updates || []).filter(
     item => item.level <= progress
@@ -399,53 +983,94 @@ async function loadSuspectProfile() {
 
   box.innerHTML = `
     <div class="profile-card">
-      <img src="../assets/images/${person.photo}" alt="${person.name}">
+
+      <img
+        src="../assets/images/${person.photo}"
+        alt="${person.name}"
+      >
 
       <div>
-        <span class="tag blue">${person.role}</span>
+
+        <span class="tag blue">
+          ${person.role}
+        </span>
 
         <h1>${person.name}</h1>
 
-        <p><strong>Возраст:</strong> ${person.age}</p>
+        <p>
+          <strong>Возраст:</strong> ${person.age}
+        </p>
 
         <p>${person.description}</p>
 
         ${visibleUpdates.length ? `
+
           <div class="case-section">
+
             <h2>Новые сведения</h2>
+
             <ul>
-              ${visibleUpdates.map(item => `<li>${item.text}</li>`).join("")}
+              ${visibleUpdates.map(item =>
+                `<li>${item.text}</li>`
+              ).join("")}
             </ul>
+
           </div>
+
         ` : ""}
 
         ${person.alibi && person.role !== "Жертва" ? `
+
           <div class="case-section">
+
             <h2>Алиби</h2>
+
             <p>${person.alibi}</p>
+
           </div>
+
         ` : ""}
 
-        ${person.fingerprint && progress >= Number(person.fingerprintLevel || 6) ? `
-          <div class="case-section">
-            <h2>Отпечатки пальцев</h2>
-            <p>Образцы доступны для сравнительного анализа.</p>
+        ${person.fingerprint &&
+          progress >= Number(person.fingerprintLevel || 6) ? `
 
-            <button type="button"
-              onclick="showFingerprint('${person.fingerprint}', '${person.name}')">
+          <div class="case-section">
+
+            <h2>Отпечатки пальцев</h2>
+
+            <p>
+              Образцы доступны для сравнительного анализа.
+            </p>
+
+            <button
+              type="button"
+              onclick="showFingerprint('${person.fingerprint}', '${person.name}')"
+            >
               Посмотреть отпечатки пальцев
             </button>
+
           </div>
+
         ` : ""}
 
         <div class="case-section">
+
           <h2>Установленные связи</h2>
 
           ${visibleConnections.length ? `
+
             <ul>
-              ${visibleConnections.map(item => `<li>${item}</li>`).join("")}
+              ${visibleConnections.map(item =>
+                `<li>${item}</li>`
+              ).join("")}
             </ul>
-          ` : "<p>На данном этапе связи не установлены.</p>"}
+
+          ` : `
+            <p>
+              На данном этапе связи не установлены.
+            </p>
+          `}
+
         </div>
 
         <button onclick="location.href='../suspects.html'">
@@ -453,93 +1078,171 @@ async function loadSuspectProfile() {
         </button>
 
       </div>
+
     </div>
   `;
 }
 
+// ==========================================
+// ПРОСМОТР ДОКУМЕНТОВ И ВИДЕО
+// ==========================================
+
 function openDocument(filePath, title) {
+
   const modal = document.getElementById("documentModal");
+
   const viewer = document.getElementById("documentViewer");
+
   const titleBox = document.getElementById("documentTitle");
+
+  if (!modal || !viewer || !titleBox) return;
 
   titleBox.textContent = title;
 
-  const lower = filePath.toLowerCase();
+  viewer.innerHTML = "";
 
-  if (lower.endsWith(".mp4")) {
-    viewer.innerHTML = `
-      <video controls autoplay class="document-video">
-        <source src="${filePath}" type="video/mp4">
-      </video>
-    `;
+  const isVideo = new URL(
+    filePath,
+    location.href
+  ).pathname.toLowerCase().endsWith(".mp4");
+
+  const media = document.createElement(
+    isVideo ? "video" : "img"
+  );
+
+  media.className = isVideo
+    ? "document-video"
+    : "document-image";
+
+  if (isVideo) {
+
+    media.controls = true;
+    media.autoplay = true;
+    media.playsInline = true;
+
   } else {
-    viewer.innerHTML = `
-      <img src="${filePath}" class="document-image" alt="${title}">
-    `;
+
+    media.alt = title;
   }
 
+  media.addEventListener(
+    isVideo ? "loadeddata" : "load",
+    () => {
+
+      if (viewer.contains(media)) {
+        bcpdMarkDocumentRead(filePath);
+      }
+
+    },
+    { once: true }
+  );
+
+  media.addEventListener(
+    "error",
+    () => {
+
+      if (viewer.contains(media)) {
+
+        viewer.textContent =
+          "Документ не загрузился. Закройте окно и попробуйте снова.";
+
+      }
+
+    },
+    { once: true }
+  );
+
+  viewer.appendChild(media);
+
   modal.style.display = "flex";
+
+  media.src = filePath;
 }
 
 function closeDocument() {
   const modal = document.getElementById("documentModal");
+
   const viewer = document.getElementById("documentViewer");
 
   viewer.innerHTML = "";
+
   modal.style.display = "none";
 }
 
+// ==========================================
+// ФИНАЛЬНОЕ ЗАКЛЮЧЕНИЕ
+// ==========================================
 
 function submitDecision() {
 
   if (getProgress() < 10) {
+
     showBCPDAlert(
       "ДОСТУП ЗАПРЕЩЁН",
       "Сначала соберите все материалы дела.",
       "warning"
     );
+
     return;
   }
 
-  const selected = document.querySelector('input[name="killer"]:checked');
+  const selected = document.querySelector(
+    'input[name="killer"]:checked'
+  );
 
-  const motive = document.getElementById("decisionMotive").value.trim();
-  const accomplice = document.getElementById("decisionAccomplice").value.trim();
-  const reason = document.getElementById("decisionReason").value.trim();
+  const motive = document.getElementById(
+    "decisionMotive"
+  ).value.trim();
+
+  const accomplice = document.getElementById(
+    "decisionAccomplice"
+  ).value.trim();
+
+  const reason = document.getElementById(
+    "decisionReason"
+  ).value.trim();
 
   if (!selected) {
+
     showBCPDAlert(
       "ЗАКЛЮЧЕНИЕ НЕ ЗАПОЛНЕНО",
       "Укажите предполагаемого виновного.",
       "warning"
     );
+
     return;
   }
 
   if (!motive) {
+
     showBCPDAlert(
       "НЕДОСТАТОЧНО СВЕДЕНИЙ",
       "Опишите предполагаемый мотив преступления.",
       "warning"
     );
+
     return;
   }
 
   if (!accomplice) {
+
     showBCPDAlert(
       "НЕДОСТАТОЧНО СВЕДЕНИЙ",
       "Заполните раздел о причастности других лиц.",
       "warning"
     );
+
     return;
   }
 
   if (!reason) {
+
     showBCPDAlert(
       "НЕДОСТАТОЧНО ДОКАЗАТЕЛЬСТВ",
       "Укажите доказательства, подтверждающие вашу версию.",
       "warning"
     );
+
     return;
   }
 
@@ -564,9 +1267,12 @@ function submitDecision() {
       "Ваша версия не соответствует материалам расследования.\n\nРекомендуется повторно изучить доказательства.",
       "error"
     );
-
   }
 }
+
+// ==========================================
+// СИСТЕМНОЕ ПРЕДУПРЕЖДЕНИЕ
+// ==========================================
 
 function updateSystemAlert() {
 
@@ -579,14 +1285,21 @@ function updateSystemAlert() {
   if (progress >= 9) {
 
     alertBox.innerHTML = `
-      ⚠ СИСТЕМА ОБНАРУЖИЛА ПРОТИВОРЕЧИЯ В РАССЛЕДОВАНИИ.<br><br>
-      Повторно изучите материалы дела перед вынесением окончательного заключения.
-    `;
+      ⚠ СИСТЕМА ОБНАРУЖИЛА ПРОТИВОРЕЧИЯ В РАССЛЕДОВАНИИ.
 
+      <br><br>
+
+      Повторно изучите материалы дела перед
+      вынесением окончательного заключения.
+    `;
   }
 }
 
 updateSystemAlert();
+
+// ==========================================
+// ОТПЕЧАТКИ ПАЛЬЦЕВ
+// ==========================================
 
 function showFingerprint(filename, name) {
 
@@ -597,7 +1310,9 @@ function showFingerprint(filename, name) {
     const modal = document.createElement("div");
 
     modal.id = "documentModal";
+
     modal.className = "document-modal";
+
     modal.style.display = "none";
 
     modal.innerHTML = `
@@ -605,15 +1320,23 @@ function showFingerprint(filename, name) {
 
         <div class="document-header">
 
-          <strong id="documentTitle">Документ</strong>
+          <strong id="documentTitle">
+            Документ
+          </strong>
 
-          <button class="close-doc" onclick="closeDocument()">
+          <button
+            class="close-doc"
+            onclick="closeDocument()"
+          >
             Закрыть
           </button>
 
         </div>
 
-        <div id="documentViewer" class="document-frame"></div>
+        <div
+          id="documentViewer"
+          class="document-frame"
+        ></div>
 
       </div>
     `;
@@ -626,7 +1349,17 @@ function showFingerprint(filename, name) {
     "Отпечатки пальцев — " + name
   );
 }
-function showBCPDAlert(title, message, type = "info", callback = null) {
+
+// ==========================================
+// УВЕДОМЛЕНИЯ BCPD
+// ==========================================
+
+function showBCPDAlert(
+  title,
+  message,
+  type = "info",
+  callback = null
+) {
 
   const colors = {
     info: "#60a5fa",
@@ -741,13 +1474,20 @@ function showBCPDAlert(title, message, type = "info", callback = null) {
 
   document.body.appendChild(overlay);
 
-  document.getElementById("bcpdAlertTitle").textContent = title;
+  document.getElementById(
+    "bcpdAlertTitle"
+  ).textContent = title;
 
-  document.getElementById("bcpdAlertMessage").textContent = message;
+  document.getElementById(
+    "bcpdAlertMessage"
+  ).textContent = message;
 
-  const button = document.getElementById("bcpdAlertButton");
+  const button = document.getElementById(
+    "bcpdAlertButton"
+  );
 
   button.onclick = function () {
+
     overlay.remove();
 
     if (typeof callback === "function") {
