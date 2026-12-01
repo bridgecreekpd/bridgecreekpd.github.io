@@ -412,41 +412,64 @@ function closeDocument() {
   modal.style.display = "none";
 }
 
-function submitDecision() {
 
+function submitDecision() {
   if (getProgress() < 10) {
-    alert("Недостаточно материалов для вынесения заключения.");
-    location.replace("desktop.html");
+    alert("Доступ запрещён. Сначала соберите все материалы дела.");
     return;
   }
 
   const selected = document.querySelector('input[name="killer"]:checked');
-  const reason = document.getElementById("decisionReason");
+
+  const motive = document.getElementById("decisionMotive").value.trim();
+  const accomplice = document.getElementById("decisionAccomplice").value.trim();
+  const reason = document.getElementById("decisionReason").value.trim();
 
   if (!selected) {
-    alert("Выберите подозреваемого.");
+    alert("Укажите предполагаемого виновного.");
     return;
   }
 
-  if (!reason.value.trim()) {
-    alert("Сначала опишите вашу версию расследования.");
+  if (!motive) {
+    alert("Опишите предполагаемый мотив преступления.");
+    return;
+  }
+
+  if (!accomplice) {
+    alert("Заполните раздел о причастности других лиц.");
+    return;
+  }
+
+  if (!reason) {
+    alert("Укажите доказательства, подтверждающие вашу версию.");
     return;
   }
 
   if (selected.value === "ryan") {
+
     localStorage.setItem("finalUnlocked", "true");
 
-    alert("ДОСТУП РАЗРЕШЁН. Засекреченные материалы открыты.");
+    alert(
+      "ЗАКЛЮЧЕНИЕ ПРИНЯТО.\n\n" +
+      "Личность виновного установлена верно.\n\n" +
+      "Вам предоставлен доступ к засекреченным материалам дела BC-2025-017.\n\n" +
+      "Система BCPD."
+    );
 
     location.href = "classified.html";
 
   } else {
 
-    alert("Заключение не подтверждено. Доказательств недостаточно. Вернитесь к материалам дела.");
+    alert(
+      "ЗАКЛЮЧЕНИЕ НЕ ПОДТВЕРЖДЕНО.\n\n" +
+      "Ваша версия не соответствует материалам расследования.\n\n" +
+      "Рекомендуется повторно изучить доказательства.\n\n" +
+      "Система BCPD."
+    );
 
-    location.href = "desktop.html";
   }
 }
+
 
 function updateSystemAlert() {
 

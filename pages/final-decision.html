@@ -1,10 +1,90 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Заключение детектива</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Заключение детектива</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+
+  <style>
+    .decision-box {
+      max-width: 900px;
+      margin: 25px auto;
+    }
+
+    .decision-section {
+      background: #111827;
+      border: 1px solid #26354d;
+      border-radius: 8px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    .decision-section h2 {
+      color: #ffffff;
+      font-size: 21px;
+      margin-top: 0;
+    }
+
+    .decision-section p {
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+
+    .decision-section textarea {
+      width: 100%;
+      min-height: 130px;
+      box-sizing: border-box;
+      background: #0b1220;
+      color: white;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 15px;
+      font-family: inherit;
+      font-size: 15px;
+      resize: vertical;
+    }
+
+    .decision-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      margin: 8px 0;
+      background: #0b1220;
+      border: 1px solid #26354d;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .decision-option:hover {
+      border-color: #2563eb;
+    }
+
+    .decision-option input {
+      accent-color: #2563eb;
+    }
+
+    .report-header {
+      color: #60a5fa;
+      letter-spacing: 2px;
+      font-size: 13px;
+      margin-bottom: 15px;
+    }
+
+    .decision-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .decision-actions button {
+      padding: 14px 22px;
+      cursor: pointer;
+    }
+  </style>
 </head>
 
 <body class="os-body">
@@ -12,51 +92,142 @@
 <div class="workspace">
 
   <div class="topbar">
-    <h1>Заключение детектива</h1>
-    <p>Выберите человека, которого считаете убийцей Лины Харпер.</p>
+    <div>
+      <div class="report-header">
+        BCPD • INVESTIGATION REPORT
+      </div>
+      <h1>Заключение детектива</h1>
+      <p>Дело BC-2025-017 — убийство Лины Харпер</p>
+    </div>
   </div>
 
   <section class="system-alert">
-    Внимание: после подтверждения заключения система проверит, достаточно ли доказательств.
-    При ошибочном выборе доступ к засекреченным материалам будет закрыт.
+    Сбор основных материалов завершён.
+    Сформулируйте окончательную версию произошедшего,
+    опираясь на документы, показания свидетелей,
+    результаты экспертиз и видеозаписи.
   </section>
 
   <div class="decision-box">
 
-    <label class="decision-option">
-      <input type="radio" name="killer" value="mark">
-      <span>Марк Уоллес</span>
-    </label>
+    <section class="decision-section">
 
-    <label class="decision-option">
-      <input type="radio" name="killer" value="ryan">
-      <span>Райан Уоллес</span>
-    </label>
+      <h2>01. Личность виновного</h2>
 
-    <label class="decision-option">
-      <input type="radio" name="killer" value="kyle">
-      <span>Кайл Беннет</span>
-    </label>
+      <p>
+        Кто, по вашему заключению, совершил убийство
+        Лины Харпер?
+      </p>
 
-    <label class="decision-option">
-      <input type="radio" name="killer" value="sarah">
-      <span>Сара Коулман</span>
-    </label>
+      <label class="decision-option">
+        <input type="radio" name="killer" value="frank">
+        <span>Франк Харпер</span>
+      </label>
 
-    <label class="decision-option">
-      <input type="radio" name="killer" value="thomas">
-      <span>Томас Джонс</span>
-    </label>
+      <label class="decision-option">
+        <input type="radio" name="killer" value="mark">
+        <span>Марк Уоллес</span>
+      </label>
 
-    <label class="decision-option">
-      <input type="radio" name="killer" value="daniel">
-      <span>Дэниел Рид</span>
-    </label>
+      <label class="decision-option">
+        <input type="radio" name="killer" value="ryan">
+        <span>Райан Уоллес</span>
+      </label>
+
+      <label class="decision-option">
+        <input type="radio" name="killer" value="kyle">
+        <span>Кайл Беннет</span>
+      </label>
+
+      <label class="decision-option">
+        <input type="radio" name="killer" value="sarah">
+        <span>Сара Коулман</span>
+      </label>
+
+      <label class="decision-option">
+        <input type="radio" name="killer" value="betty">
+        <span>Бетти Рид</span>
+      </label>
+
+      <label class="decision-option">
+        <input type="radio" name="killer" value="thomas">
+        <span>Томас Джонс</span>
+      </label>
+
+      <label class="decision-option">
+        <input type="radio" name="killer" value="hill">
+        <span>Томас Хилл</span>
+      </label>
+
+    </section>
+
+    <section class="decision-section">
+
+      <h2>02. Мотив преступления</h2>
+
+      <p>
+        Что могло стать причиной убийства?
+        Какие обстоятельства привели к преступлению?
+      </p>
+
+      <textarea
+        id="decisionMotive"
+        placeholder="Опишите предполагаемый мотив преступления..."
+      ></textarea>
+
+    </section>
+
+    <section class="decision-section">
+
+      <h2>03. Причастность других лиц</h2>
+
+      <p>
+        Был ли кто-либо ещё причастен к произошедшему?
+        Мог ли кто-то помочь скрыть преступление?
+        Объясните роль этих лиц или обоснуйте их отсутствие.
+      </p>
+
+      <textarea
+        id="decisionAccomplice"
+        placeholder="Опишите предполагаемую роль других лиц..."
+      ></textarea>
+
+    </section>
+
+    <section class="decision-section">
+
+      <h2>04. Доказательная база</h2>
+
+      <p>
+        Перечислите ключевые доказательства,
+        подтверждающие вашу версию.
+        Объясните, как они связаны между собой.
+      </p>
+
+      <textarea
+        id="decisionReason"
+        placeholder="Укажите доказательства и обоснуйте своё заключение..."
+      ></textarea>
+
+    </section>
+
+    <section class="system-alert">
+      После отправки заключения система проверит
+      выбранную личность виновного.
+      При подтверждении выбора будут открыты
+      засекреченные материалы расследования.
+    </section>
 
     <div class="decision-actions">
-      <button onclick="location.href='desktop.html'">Вернуться к материалам</button>
-      <textarea id="decisionReason" placeholder="Кратко опишите, почему вы считаете этого человека виновным..."></textarea>
-      <button onclick="submitDecision()">Подтвердить заключение</button>
+
+      <button onclick="location.href='desktop.html'">
+        Вернуться к материалам
+      </button>
+
+      <button onclick="submitDecision()">
+        Отправить заключение
+      </button>
+
     </div>
 
   </div>

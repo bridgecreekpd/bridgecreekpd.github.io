@@ -152,6 +152,15 @@
     "description": "Образцы ДНК для самостоятельного сравнительного анализа.",
     "file": "assets/documents/dna/dna-samples-for-analysis.png"
   },
+  
+  {
+  "level": 7,
+  "title": "Характеристика Марка Уоллеса с места работы",
+  "type": "CASE",
+  "status": "Доступно",
+  "description": "Архивные сведения о служебной деятельности бывшего сотрудника полиции Марка Уоллеса.",
+  "file": "assets/documents/important/mark-wallace-work-characteristic.png"
+},
   {
     "level": 8,
     "title": "Показания свидетелей по синему фургону",
@@ -192,6 +201,14 @@
     "description": "Протокол допроса Марка Уоллеса.",
     "file": "assets/documents/interviews/interviews-mark.png"
   },
+  {
+  "level": 9,
+  "title": "Школьная характеристика Райана Уоллеса",
+  "type": "CASE",
+  "status": "Доступно",
+  "description": "Сведения об успеваемости и поведении Райана Уоллеса, предоставленные учебным заведением.",
+  "file": "assets/documents/important/ryan-wallace-school-characteristic.png"
+},
   {
     "level": 9,
     "title": "Видеозапись из сарая Уоллесов",

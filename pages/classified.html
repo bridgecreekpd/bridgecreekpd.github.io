@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -5,19 +6,101 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Засекреченные материалы</title>
   <link rel="stylesheet" href="../assets/css/style.css">
+
+  <style>
+    .final-banner {
+      background: #082e22;
+      border: 1px solid #22c55e;
+      border-left: 5px solid #22c55e;
+      padding: 30px;
+      margin: 25px 0;
+      border-radius: 8px;
+    }
+
+    .final-banner h2 {
+      color: #4ade80;
+      margin-top: 0;
+      letter-spacing: 2px;
+    }
+
+    .final-banner p {
+      color: #d1fae5;
+      line-height: 1.6;
+    }
+
+    .final-status {
+      display: inline-block;
+      background: #14532d;
+      color: #86efac;
+      padding: 10px 18px;
+      border-radius: 5px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .final-footer {
+      margin-top: 35px;
+      padding: 25px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 8px;
+    }
+
+    .final-footer p {
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .final-footer button {
+      margin-top: 15px;
+      padding: 12px 20px;
+      cursor: pointer;
+    }
+  </style>
 </head>
 
 <body class="os-body">
 
-<div class="workspace">
+<div class="workspace" id="classifiedContent" hidden>
 
   <div class="topbar">
-    <h1>Засекреченные материалы</h1>
-    <p>Финальный доступ • дело BC-2025-017</p>
+    <div>
+      <h1>Засекреченные материалы</h1>
+      <p>BCPD • Финальный доступ • Дело BC-2025-017</p>
+    </div>
   </div>
 
+  <section class="final-banner">
+
+    <div class="final-status">
+      CASE CLOSED
+    </div>
+
+    <h2>РАССЛЕДОВАНИЕ ЗАВЕРШЕНО</h2>
+
+    <p>
+      Ваше заключение о личности виновного подтверждено.
+      Личность убийцы Лины Харпер установлена верно.
+    </p>
+
+    <p>
+      Ограничения доступа сняты.
+      Вам предоставлены финальные материалы дела,
+      раскрывающие обстоятельства преступления.
+    </p>
+
+    <p>
+      Детектив: AVA REED<br>
+      Прогресс расследования: 100%<br>
+      Статус дела: ЗАКРЫТО
+    </p>
+
+  </section>
+
   <section class="system-alert">
-    Финальные материалы открываются только после правильного заключения детектива.
+    Уровень доступа: CONFIDENTIAL.
+    Изучите финальные документы и сопоставьте
+    признание с вашим заключением.
   </section>
 
   <div class="app-grid">
@@ -26,42 +109,83 @@
       <div class="app-icon">🎙️</div>
       <h2>Допрос Райана — часть 1</h2>
       <p>Финальный протокол признания.</p>
-      <button onclick="openDocument('../assets/documents/final/Interview-with-Ryan-Finale1.png', 'Допрос Райана — часть 1')">Открыть</button>
+
+      <button onclick="openDocument('../assets/documents/final/Interview-with-Ryan-Finale1.png', 'Допрос Райана — часть 1')">
+        Открыть
+      </button>
     </div>
 
     <div class="app-card available">
       <div class="app-icon">🎙️</div>
       <h2>Допрос Райана — часть 2</h2>
       <p>Продолжение финального допроса.</p>
-      <button onclick="openDocument('../assets/documents/final/Interview-with-Ryan-Finale2.png', 'Допрос Райана — часть 2')">Открыть</button>
+
+      <button onclick="openDocument('../assets/documents/final/Interview-with-Ryan-Finale2.png', 'Допрос Райана — часть 2')">
+        Открыть
+      </button>
     </div>
 
     <div class="app-card available">
       <div class="app-icon">📰</div>
       <h2>Финальная газетная выписка</h2>
       <p>Публикация после закрытия дела.</p>
-      <button onclick="openDocument('../assets/documents/final/the-final-extract-from-the-newspaper.png', 'Финальная газетная выписка')">Открыть</button>
+
+      <button onclick="openDocument('../assets/documents/final/the-final-extract-from-the-newspaper.png', 'Финальная газетная выписка')">
+        Открыть
+      </button>
     </div>
 
   </div>
+
+  <section class="final-footer">
+
+    <h2>BRIDGE CREEK POLICE DEPARTMENT</h2>
+
+    <p>
+      Благодарим за проведённое расследование.
+      Материалы дела переданы в архив полицейского департамента.
+    </p>
+
+    <p>
+      Вы можете вернуться к собранным доказательствам
+      и повторно изучить обстоятельства дела.
+    </p>
+
+    <button onclick="location.href='desktop.html'">
+      Вернуться к материалам расследования
+    </button>
+
+  </section>
 
 </div>
 
 <div id="documentModal" class="document-modal">
   <div class="document-window">
+
     <div class="document-header">
       <strong id="documentTitle">Документ</strong>
-      <button class="close-doc" onclick="closeDocument()">Закрыть</button>
+
+      <button class="close-doc" onclick="closeDocument()">
+        Закрыть
+      </button>
     </div>
+
     <div id="documentViewer" class="document-frame"></div>
+
   </div>
 </div>
 
 <script src="../js/game.js"></script>
+
 <script>
-  if (localStorage.getItem("finalUnlocked") !== "true") {
-    alert("Доступ запрещён. Сначала вынесите заключение детектива.");
-    location.href = "final-decision.html";
+  if (
+    getProgress() < 10 ||
+    localStorage.getItem("finalUnlocked") !== "true"
+  ) {
+    alert("Доступ запрещён. Сначала вынесите правильное заключение детектива.");
+    location.replace("final-decision.html");
+  } else {
+    document.getElementById("classifiedContent").hidden = false;
   }
 </script>
 
