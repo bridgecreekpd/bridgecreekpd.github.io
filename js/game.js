@@ -295,6 +295,7 @@ function bcpdMarkDocumentRead(path) {
 
   bcpdUpdateArchiveReadStatus();
   bcpdUpdateDesktopEvidenceCount();
+  bcpdUpdateDesktopProfileCount();
 }
 
 // ==========================================
@@ -498,7 +499,7 @@ async function loadSuspects() {
     if (person.unlockLevel <= progress) {
 
       grid.innerHTML += `
-        <div class="card">
+       <div class="card" style="${bcpdProfileBorder(person)}">
 
           <img
             src="assets/images/${person.photo}"
@@ -506,6 +507,7 @@ async function loadSuspects() {
           >
 
           <div class="info">
+          ${bcpdProfileBadge(person)}
 
             <span class="tag blue">
               ${person.role}
@@ -665,6 +667,7 @@ function resetProgress() {
     localStorage.removeItem("finalUnlocked");
     localStorage.removeItem("selectedSuspect");
     localStorage.removeItem(BCPD_READ_KEY);
+    localStorage.removeItem(BCPD_PROFILE_KEY);
 
     modal.remove();
 
@@ -1010,9 +1013,25 @@ async function loadSuspectProfile() {
             <h2>Новые сведения</h2>
 
             <ul>
-              ${visibleUpdates.map(item =>
-                `<li>${item.text}</li>`
-              ).join("")}
+             ${visibleUpdates.map(item => {
+  const seenLevel = bcpdReadProfiles()[person.id] ?? 0;
+  const isNew = item.level > seenLevel;
+
+  return `
+    <li style="margin-bottom:8px;">
+      ${isNew ? `
+        <span style="
+          color:#fbbf24;
+          font-size:11px;
+          font-weight:bold;
+        ">
+          НОВОЕ •
+        </span>
+      ` : ""}
+      ${item.text}
+    </li>
+  `;
+}).join("")}
             </ul>
 
           </div>
@@ -1081,6 +1100,7 @@ async function loadSuspectProfile() {
 
     </div>
   `;
+  bcpdMarkProfileRead(person.id);
 }
 
 // ==========================================
@@ -1496,4 +1516,162 @@ function showBCPDAlert(
   };
 
   button.focus();
+}
+// ==========================================
+// BCPD — СТАТУСЫ ПРОСМОТРА ДОСЬЕ
+// ==========================================
+
+const BCPD_PROFILE_KEY = "bridgeCreekReadProfiles";
+
+function bcpdReadProfiles() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(BCPD_PROFILE_KEY) || "{}"
+    ) || {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function bcpdProfileStatus(person) {
+  const progress = getProgress();
+  const profiles = bcpdReadProfiles();
+  const seenLevel = profiles[person.id];
+
+  if (person.unlockLevel > progress) {
+    return "locked";
+  }
+
+  if (seenLevel === undefined) {
+    return "new";
+  }
+
+  const hasNewUpdates = (person.updates || []).some(
+    item => item.level <= progress &&
+            item.level > seenLevel
+  );
+
+  const fingerprintLevel = Number(
+    person.fingerprintLevel || 6
+  );
+
+  const hasNewFingerprint =
+    person.fingerprint &&
+    fingerprintLevel <= progress &&
+    fingerprintLevel > seenLevel;
+
+  if (hasNewUpdates || hasNewFingerprint) {
+    return "updated";
+  }
+
+  return "read";
+}
+
+function bcpdMarkProfileRead(id) {
+  const profiles = bcpdReadProfiles();
+
+  profiles[id] = getProgress();
+
+  localStorage.setItem(
+    BCPD_PROFILE_KEY,
+    JSON.stringify(profiles)
+  );
+}
+
+function bcpdProfileBadge(person) {
+  const status = bcpdProfileStatus(person);
+
+  if (status === "new") {
+    return `
+      <span style="
+        color:#60a5fa;
+        font-size:11px;
+        font-weight:bold;
+      ">
+        ● НОВОЕ ДОСЬЕ
+      </span>
+    `;
+  }
+
+  if (status === "updated") {
+    return `
+      <span style="
+        color:#fbbf24;
+        font-size:11px;
+        font-weight:bold;
+      ">
+        ● ДОСЬЕ ОБНОВЛЕНО
+      </span>
+    `;
+  }
+
+  return `
+    <span style="
+      color:#94a3b8;
+      font-size:11px;
+    ">
+      ✓ Просмотрено
+    </span>
+  `;
+}
+
+function bcpdProfileBorder(person) {
+  const status = bcpdProfileStatus(person);
+
+  if (status === "new") {
+    return "border-color:#60a5fa;";
+  }
+
+  if (status === "updated") {
+    return "border-color:#fbbf24;";
+  }
+
+  return "";
+}
+
+async function bcpdUpdateDesktopProfileCount() {
+  const card = [...document.querySelectorAll(".app-card")]
+    .find(item =>
+      item.querySelector("h2")?.textContent.trim() ===
+      "Подозреваемые"
+    );
+
+  if (!card) return;
+
+  try {
+    const suspects = await bcpdLoadData("suspects");
+
+    const newCount = suspects.filter(
+      person => bcpdProfileStatus(person) === "new"
+    ).length;
+
+    const updatedCount = suspects.filter(
+      person => bcpdProfileStatus(person) === "updated"
+    ).length;
+
+    let label = card.querySelector(".bcpd-profile-count");
+
+    if (!label) {
+      label = document.createElement("p");
+      label.className = "bcpd-profile-count";
+
+      label.style.cssText = `
+        color:#93c5fd;
+        font-size:12px;
+        font-weight:bold;
+      `;
+
+      card.insertBefore(
+        label,
+        card.querySelector("button")
+      );
+    }
+
+    label.textContent = newCount || updatedCount
+      ? `Новых: ${newCount} • Обновлённых: ${updatedCount}`
+      : "Все досье просмотрены";
+
+  } catch (error) {
+    console.error(error);
+  }
 }
