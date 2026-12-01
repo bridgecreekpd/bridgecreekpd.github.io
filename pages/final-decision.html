@@ -238,10 +238,20 @@
 
 <script>
   if (getProgress() < 10) {
-    alert("Доступ запрещён. Сначала соберите все материалы дела.");
-    location.href = "desktop.html";
+
+    document.querySelector(".workspace").style.display = "none";
+
+    showBCPDAlert(
+      "ДОСТУП ЗАПРЕЩЁН",
+      "Недостаточный уровень допуска.\n\nСначала соберите все материалы расследования.",
+      "warning"
+    );
+
+    setTimeout(() => {
+      location.replace("desktop.html");
+    }, 5000);
+
   }
 </script>
-
 </body>
 </html>

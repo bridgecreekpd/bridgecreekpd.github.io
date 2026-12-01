@@ -182,10 +182,19 @@
     getProgress() < 10 ||
     localStorage.getItem("finalUnlocked") !== "true"
   ) {
-    alert("Доступ запрещён. Сначала вынесите правильное заключение детектива.");
-    location.replace("final-decision.html");
-  } else {
-    document.getElementById("classifiedContent").hidden = false;
+
+    document.querySelector(".workspace").style.display = "none";
+
+    showBCPDAlert(
+      "ДОСТУП ЗАПРЕЩЁН",
+      "Уровень допуска: CONFIDENTIAL.\n\nДля получения доступа к засекреченным материалам необходимо вынести правильное заключение детектива.",
+      "error"
+    );
+
+    setTimeout(() => {
+      location.replace("desktop.html");
+    }, 5000);
+
   }
 </script>
 

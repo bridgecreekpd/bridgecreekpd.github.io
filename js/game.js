@@ -51,30 +51,24 @@ async function checkAccessCode() {
       saveProgress(found.id);
 
       if (found.id === 9) {
-        setTimeout(() => {
-          alert(
-`ВНИМАНИЕ
+  setTimeout(() => {
+    showBCPDAlert(
+      "ОБНАРУЖЕНЫ ПРОТИВОРЕЧИЯ",
+      "Новые материалы противоречат текущей версии расследования.\n\nРекомендуется повторно изучить все документы по делу перед вынесением окончательного заключения.",
+      "warning"
+    );
+  }, 500);
+}
 
-Новые материалы противоречат текущей версии расследования.
-
-Рекомендуется повторно изучить все документы по делу перед вынесением окончательного заключения.
-
-Система BCPD.`
-          );
-        }, 500);
-      }
-
-      if (found.id === 10) {
-        setTimeout(() => {
-          alert(
-`ВСЕ ДОКАЗАТЕЛЬСТВА СОБРАНЫ.
-
-Система BCPD ожидает официального заключения детектива.
-
-Перед подтверждением заключения убедитесь, что ваша версия подтверждается собранными доказательствами.`
-          );
-        }, 500);
-      }
+if (found.id === 10) {
+  setTimeout(() => {
+    showBCPDAlert(
+      "ВСЕ ДОКАЗАТЕЛЬСТВА СОБРАНЫ",
+      "Система BCPD ожидает официального заключения детектива.\n\nПеред подтверждением заключения убедитесь, что ваша версия подтверждается собранными доказательствами.",
+      "info"
+    );
+  }, 500);
+}
 
       result.innerHTML = `
         <div class="success-box">
@@ -158,19 +152,102 @@ function updateDesktopProgress() {
 }
 
 function resetProgress() {
-  const confirmed = confirm(
-    "Вы действительно хотите начать расследование заново? Весь игровой прогресс будет удалён."
-  );
 
-  if (!confirmed) return;
+  if (document.getElementById("resetModal")) return;
 
-  localStorage.removeItem("bridgeCreekProgress");
-  localStorage.removeItem("finalUnlocked");
-  localStorage.removeItem("selectedSuspect");
+  const modal = document.createElement("div");
 
-  alert("Прогресс расследования сброшен.");
+  modal.id = "resetModal";
 
-  location.reload();
+  modal.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 20px;
+  `;
+
+  modal.innerHTML = `
+    <div style="
+      background: #111827;
+      border: 1px solid #ef4444;
+      border-top: 4px solid #ef4444;
+      border-radius: 8px;
+      padding: 30px;
+      width: 100%;
+      max-width: 500px;
+      color: #e2e8f0;
+      box-sizing: border-box;
+    ">
+
+      <p style="color: #94a3b8; letter-spacing: 2px;">
+        BCPD • SYSTEM WARNING
+      </p>
+
+      <h2 style="color: #ef4444;">
+        СБРОС РАССЛЕДОВАНИЯ
+      </h2>
+
+      <p>
+        Вы действительно хотите начать расследование заново?
+      </p>
+
+      <p style="line-height: 1.6;">
+        Все открытые материалы, полученные уровни допуска
+        и результаты расследования будут сброшены.
+        Восстановление прогресса невозможно.
+      </p>
+
+      <div style="
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+        justify-content: flex-end;
+      ">
+
+        <button id="cancelReset">
+          Отмена
+        </button>
+
+        <button id="confirmReset"
+          style="background: #991b1b;">
+          Подтвердить сброс
+        </button>
+
+      </div>
+
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  document.getElementById("cancelReset").onclick = () => {
+    modal.remove();
+  };
+
+  document.getElementById("confirmReset").onclick = () => {
+
+    localStorage.removeItem("bridgeCreekProgress");
+    localStorage.removeItem("finalUnlocked");
+    localStorage.removeItem("selectedSuspect");
+
+    modal.remove();
+
+    showBCPDAlert(
+      "РАССЛЕДОВАНИЕ СБРОШЕНО",
+      "Игровой прогресс удалён.\n\nСистема готова к началу нового расследования.",
+      "success"
+    );
+
+    setTimeout(() => {
+      location.reload();
+    }, 3000);
+
+  };
 }
 
 function updateLockedSections() {
@@ -414,8 +491,13 @@ function closeDocument() {
 
 
 function submitDecision() {
+
   if (getProgress() < 10) {
-    alert("Доступ запрещён. Сначала соберите все материалы дела.");
+    showBCPDAlert(
+      "ДОСТУП ЗАПРЕЩЁН",
+      "Сначала соберите все материалы дела.",
+      "warning"
+    );
     return;
   }
 
@@ -426,22 +508,38 @@ function submitDecision() {
   const reason = document.getElementById("decisionReason").value.trim();
 
   if (!selected) {
-    alert("Укажите предполагаемого виновного.");
+    showBCPDAlert(
+      "ЗАКЛЮЧЕНИЕ НЕ ЗАПОЛНЕНО",
+      "Укажите предполагаемого виновного.",
+      "warning"
+    );
     return;
   }
 
   if (!motive) {
-    alert("Опишите предполагаемый мотив преступления.");
+    showBCPDAlert(
+      "НЕДОСТАТОЧНО СВЕДЕНИЙ",
+      "Опишите предполагаемый мотив преступления.",
+      "warning"
+    );
     return;
   }
 
   if (!accomplice) {
-    alert("Заполните раздел о причастности других лиц.");
+    showBCPDAlert(
+      "НЕДОСТАТОЧНО СВЕДЕНИЙ",
+      "Заполните раздел о причастности других лиц.",
+      "warning"
+    );
     return;
   }
 
   if (!reason) {
-    alert("Укажите доказательства, подтверждающие вашу версию.");
+    showBCPDAlert(
+      "НЕДОСТАТОЧНО ДОКАЗАТЕЛЬСТВ",
+      "Укажите доказательства, подтверждающие вашу версию.",
+      "warning"
+    );
     return;
   }
 
@@ -449,27 +547,26 @@ function submitDecision() {
 
     localStorage.setItem("finalUnlocked", "true");
 
-    alert(
-      "ЗАКЛЮЧЕНИЕ ПРИНЯТО.\n\n" +
-      "Личность виновного установлена верно.\n\n" +
-      "Вам предоставлен доступ к засекреченным материалам дела BC-2025-017.\n\n" +
-      "Система BCPD."
+    showBCPDAlert(
+      "ЗАКЛЮЧЕНИЕ ПРИНЯТО",
+      "Личность виновного установлена верно.\n\nВам предоставлен доступ к засекреченным материалам дела BC-2025-017.",
+      "success"
     );
 
-    location.href = "classified.html";
+    setTimeout(() => {
+      location.href = "classified.html";
+    }, 6000);
 
   } else {
 
-    alert(
-      "ЗАКЛЮЧЕНИЕ НЕ ПОДТВЕРЖДЕНО.\n\n" +
-      "Ваша версия не соответствует материалам расследования.\n\n" +
-      "Рекомендуется повторно изучить доказательства.\n\n" +
-      "Система BCPD."
+    showBCPDAlert(
+      "ЗАКЛЮЧЕНИЕ НЕ ПОДТВЕРЖДЕНО",
+      "Ваша версия не соответствует материалам расследования.\n\nРекомендуется повторно изучить доказательства.",
+      "error"
     );
 
   }
 }
-
 
 function updateSystemAlert() {
 
@@ -528,4 +625,135 @@ function showFingerprint(filename, name) {
     "../assets/documents/fingerprints/" + filename,
     "Отпечатки пальцев — " + name
   );
+}
+function showBCPDAlert(title, message, type = "info", callback = null) {
+
+  const colors = {
+    info: "#60a5fa",
+    success: "#4ade80",
+    warning: "#fbbf24",
+    error: "#f87171"
+  };
+
+  const color = colors[type] || colors.info;
+
+  const old = document.getElementById("bcpdNotification");
+
+  if (old) old.remove();
+
+  const overlay = document.createElement("div");
+
+  overlay.id = "bcpdNotification";
+
+  overlay.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.92);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+  `;
+
+  overlay.innerHTML = `
+    <div style="
+      width: 100%;
+      max-width: 520px;
+      background: #111827;
+      border: 1px solid ${color};
+      border-radius: 8px;
+      padding: 25px;
+      box-sizing: border-box;
+      color: #e2e8f0;
+      font-family: Arial, sans-serif;
+      box-shadow: 0 0 35px rgba(0,0,0,0.6);
+    ">
+
+      <div style="
+        color: #60a5fa;
+        font-size: 16px;
+        font-weight: bold;
+        letter-spacing: 2px;
+      ">
+        BCPD • SYSTEM MESSAGE
+      </div>
+
+      <div style="
+        color: #64748b;
+        font-size: 11px;
+        margin-top: 8px;
+        letter-spacing: 1px;
+      ">
+        BRIDGE CREEK POLICE DEPARTMENT
+      </div>
+
+      <hr style="
+        border: 0;
+        border-top: 1px solid #334155;
+        margin: 22px 0;
+      ">
+
+      <h2 id="bcpdAlertTitle" style="
+        color: ${color};
+        font-size: 22px;
+        margin-bottom: 20px;
+      "></h2>
+
+      <div id="bcpdAlertMessage" style="
+        color: #e2e8f0;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        font-size: 15px;
+      "></div>
+
+      <hr style="
+        border: 0;
+        border-top: 1px solid #334155;
+        margin: 25px 0;
+      ">
+
+      <div style="
+        color: #64748b;
+        font-size: 11px;
+        margin-bottom: 15px;
+      ">
+        BCPD • SECURE INVESTIGATION NETWORK
+      </div>
+
+      <button id="bcpdAlertButton" style="
+        width: 100%;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        letter-spacing: 1px;
+      ">
+        ПОДТВЕРДИТЬ
+      </button>
+
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  document.getElementById("bcpdAlertTitle").textContent = title;
+
+  document.getElementById("bcpdAlertMessage").textContent = message;
+
+  const button = document.getElementById("bcpdAlertButton");
+
+  button.onclick = function () {
+    overlay.remove();
+
+    if (typeof callback === "function") {
+      callback();
+    }
+  };
+
+  button.focus();
 }
