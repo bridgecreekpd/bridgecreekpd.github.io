@@ -574,6 +574,7 @@ function updateDesktopProgress() {
     bcpdUpdateDesktopEvidenceCount();
     bcpdUpdateDesktopProfileCount();
     bcpdUpdateDesktopNewsCount();
+    bcpdUpdateDesktopPhoneCount();
 
   }
 }
@@ -673,6 +674,7 @@ function resetProgress() {
     localStorage.removeItem(BCPD_READ_KEY);
     localStorage.removeItem(BCPD_PROFILE_KEY);
     localStorage.removeItem(BCPD_NEWS_KEY);
+    localStorage.removeItem(BCPD_PHONE_KEY);
 
     modal.remove();
 
@@ -1826,5 +1828,84 @@ async function bcpdUpdateDesktopProfileCount() {
 
   } catch (error) {
     console.error(error);
+  }
+}// ==========================================
+// BCPD — НЕПРОЧИТАННЫЕ ПЕРЕПИСКИ
+// ==========================================
+
+const BCPD_PHONE_KEY = "bridgeCreekReadPhone";
+
+function bcpdReadPhone() {
+
+  try {
+
+    return new Set(
+      JSON.parse(
+        localStorage.getItem(BCPD_PHONE_KEY) || "[]"
+      )
+    );
+
+  } catch (error) {
+
+    return new Set();
+
+  }
+}
+
+async function bcpdUpdateDesktopPhoneCount() {
+
+  if (getProgress() < 3) return;
+
+  const card = [...document.querySelectorAll(".app-card")]
+    .find(item =>
+      item.querySelector("h2")?.textContent.trim() ===
+      "Телефон Лины"
+    );
+
+  if (!card) return;
+
+  try {
+
+    const dialogs = bcpdVisibleItems(
+      await bcpdLoadData("phone")
+    );
+
+    const read = bcpdReadPhone();
+
+    const unread = dialogs.filter(
+      item => !read.has(item.id)
+    ).length;
+
+    let label = card.querySelector(".bcpd-phone-count");
+
+    if (!label) {
+
+      label = document.createElement("p");
+
+      label.className = "bcpd-phone-count";
+
+      label.style.cssText = `
+        color:#93c5fd;
+        font-size:12px;
+        font-weight:bold;
+      `;
+
+      const button = card.querySelector("button");
+
+      if (button && button.parentElement === card) {
+        card.insertBefore(label, button);
+      } else {
+        card.appendChild(label);
+      }
+    }
+
+    label.textContent = unread
+      ? `Непрочитанных диалогов: ${unread}`
+      : "Все переписки прочитаны";
+
+  } catch (error) {
+
+    console.error(error);
+
   }
 }

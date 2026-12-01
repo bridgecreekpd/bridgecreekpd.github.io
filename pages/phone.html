@@ -3,105 +3,354 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Телефон Лины</title>
+  <title>Телефон Лины Харпер</title>
   <link rel="stylesheet" href="../assets/css/style.css">
+
+  <style>
+
+    #phoneContent[hidden] {
+      display: none !important;
+    }
+
+    .messenger {
+      width: 100%;
+      max-width: 460px;
+      margin: 25px auto;
+      background: #050816;
+      border: 2px solid #1e3a8a;
+      border-radius: 30px;
+      padding: 16px;
+      box-sizing: border-box;
+      color: #e2e8f0;
+    }
+
+    .messenger-header {
+      padding: 15px 5px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .messenger-header h2 {
+      margin: 12px 0 5px;
+      font-size: 26px;
+    }
+
+    .messenger-status {
+      font-size: 11px;
+      color: #94a3b8;
+      letter-spacing: 1px;
+    }
+
+    .messenger-counter {
+      font-size: 12px;
+      color: #93c5fd;
+      margin: 10px 0;
+    }
+
+    .messenger-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      border-top: 1px solid #334155;
+      padding-top: 15px;
+    }
+
+    .messenger-tabs button {
+      padding: 12px 4px;
+      background: #111827;
+      font-size: 12px;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .messenger-tabs button.active {
+      background: #1e3a8a;
+      color: #93c5fd;
+    }
+
+    .dialog-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 17px 6px;
+      border-bottom: 1px solid #1e293b;
+      cursor: pointer;
+      width: 100%;
+      background: transparent;
+      text-align: left;
+      color: #e2e8f0;
+      border-radius: 0;
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    .dialog-row:hover {
+      background: #111827;
+    }
+
+    .dialog-avatar {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 50%;
+      background: #233752;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #bfdbfe;
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .dialog-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dialog-name {
+      display: block;
+      font-size: 15px;
+      color: #f1f5f9;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .dialog-preview {
+      display: block;
+      color: #94a3b8;
+      font-size: 12px;
+      margin-top: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dialog-time {
+      color: #94a3b8;
+      font-size: 11px;
+    }
+
+    .unread-dot {
+      display: block;
+      width: 9px;
+      height: 9px;
+      background: #60a5fa;
+      border-radius: 50%;
+      margin: 7px 0 0 auto;
+    }
+
+    .conversation-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #334155;
+      padding: 12px 0;
+    }
+
+    .conversation-header button {
+      background: transparent;
+      color: #60a5fa;
+      padding: 8px 0;
+      margin: 0;
+      width: auto;
+    }
+
+    .conversation-header strong {
+      flex: 1;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .conversation-date {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 18px 0;
+    }
+
+    .conversation-messages {
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      padding: 15px 0;
+      gap: 10px;
+    }
+
+    .message-bubble {
+      max-width: 85%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      box-sizing: border-box;
+    }
+
+    .message-text {
+      white-space: pre-wrap;
+    }
+
+    .message-bubble.received {
+      background: #1e293b;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-bubble.sent {
+      background: #1e3a8a;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message-time {
+      display: block;
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 5px;
+      text-align: right;
+    }
+
+    .messenger-footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 11px;
+      padding: 16px 0;
+    }
+
+    .phone-call-card {
+      background: #111827;
+      padding: 18px;
+      border: 1px solid #334155;
+      margin: 16px 0;
+    }
+
+    .phone-call-card button {
+      width: 100%;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 480px) {
+
+      .messenger {
+        padding: 12px;
+        margin: 15px auto;
+      }
+
+      .message-bubble {
+        font-size: 14px;
+      }
+
+      .dialog-avatar {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+      }
+
+      .dialog-row {
+        gap: 8px;
+      }
+    }
+
+  </style>
 </head>
 
 <body class="os-body">
 
-<div class="os-layout">
+<div class="os-layout" id="phoneContent" hidden>
 
   <aside class="sidebar">
+
     <div class="sidebar-logo">
       BCPD
-      <span>Digital Forensics</span>
+      <span>Цифровая экспертиза</span>
     </div>
 
     <nav class="sidebar-menu">
       <a href="desktop.html">Рабочий стол</a>
       <a href="../suspects.html">Подозреваемые</a>
+      <a href="../evidence.html">Улики</a>
       <a href="access.html">Ввести код</a>
     </nav>
 
     <div class="sidebar-footer">
-      Device: LINA HARPER<br>
-      Status: EXTRACTED
+      Владелец: Лина Харпер<br>
+      Статус: данные восстановлены
     </div>
+
   </aside>
 
   <main class="workspace">
 
     <div class="topbar">
+
       <div>
         <h1>Телефон Лины Харпер</h1>
-        <p>Цифровая экспертиза • извлечение данных</p>
+        <p>Цифровая экспертиза • Дело # 25-1047</p>
       </div>
-      <div class="progress-box">DEVICE ID: LH-017</div>
+
+      <div class="progress-box">
+        УСТРОЙСТВО: LH-017
+      </div>
+
     </div>
 
-    <section class="phone-layout">
+    <div class="system-alert">
 
-      <div class="phone-device">
-        <div class="phone-top">Lina Harper</div>
+      <strong>
+        ПРИМЕЧАНИЕ ОТДЕЛА ЦИФРОВОЙ ЭКСПЕРТИЗЫ
+      </strong>
 
-        <div class="phone-screen">
-          <div class="chat-message incoming">
-            Ты где?
-            <span>18:42</span>
-          </div>
+      <br><br>
 
-          <div class="chat-message outgoing">
-            Я скоро вернусь.
-            <span>18:43</span>
-          </div>
+      Устройство поступило в лабораторию
+      с механическими повреждениями.
 
-          <div class="chat-message incoming danger">
-            Не делай глупостей. Ты знаешь, что будет, если она узнает.
-            <span>19:11</span>
-          </div>
+      В результате частичного восстановления данных
+      возможны ошибки в отображении времени,
+      последовательности сообщений
+      и сведений об отправителях.
 
-          <div class="chat-message outgoing">
-            Тогда заплати.
-            <span>19:12</span>
-          </div>
+      Некоторые данные могли быть утрачены
+      без возможности восстановления.
 
-          <div class="chat-message incoming">
-            Встретимся позже.
-            <span>19:15</span>
-          </div>
-        </div>
+      <br><br>
 
-        <div class="phone-bottom"></div>
+      Рекомендуется сопоставлять полученную информацию
+      с другими материалами расследования.
+
+      <br><br>
+
+      Режим доступа: только чтение.
+
+    </div>
+
+    <section class="messenger">
+
+      <div class="messenger-status">
+        BCPD • DIGITAL FORENSICS
       </div>
 
-      <div class="phone-files">
+      <div id="messengerBody">
+        Загрузка восстановленных данных...
+      </div>
 
-        <h2>Извлечённые данные</h2>
+      <div class="messenger-tabs" id="messengerTabs">
 
-        <div class="file-row">
-          <strong>messages_mark_wallace.txt</strong>
-          <span>Частично восстановлено</span>
-        </div>
+        <button onclick="showPhoneTab('messages')">
+          💬<br>Сообщения
+        </button>
 
-        <div class="file-row">
-          <strong>call_log_14_10.csv</strong>
-          <span>12 записей</span>
-        </div>
+        <button onclick="showPhoneTab('calls')">
+          📞<br>Звонки
+        </button>
 
-        <div class="file-row locked-line">
-          <strong>deleted_photos.zip</strong>
-          <span>Требуется допуск</span>
-        </div>
+        <button onclick="showPhoneTab('contacts')">
+          👤<br>Контакты
+        </button>
 
-        <div class="file-row locked-line">
-          <strong>unknown_contact.dat</strong>
-          <span>Зашифровано</span>
-        </div>
+      </div>
 
-        <div class="system-alert">
-          Внимание: часть данных повреждена. Телефон был разбит до передачи в лабораторию.
-        </div>
-
+      <div class="messenger-footer">
+        BCPD • Архив восстановленных данных
       </div>
 
     </section>
@@ -109,6 +358,340 @@
   </main>
 
 </div>
+
+<div id="documentModal" class="document-modal">
+
+  <div class="document-window">
+
+    <div class="document-header">
+
+      <strong id="documentTitle">
+        Документ
+      </strong>
+
+      <button class="close-doc" onclick="closeDocument()">
+        Закрыть
+      </button>
+
+    </div>
+
+    <div id="documentViewer" class="document-frame"></div>
+
+  </div>
+
+</div>
+
+<script src="../js/game.js"></script>
+
+<script>
+
+  let phoneDialogs = [];
+
+  const messengerBody =
+    document.getElementById("messengerBody");
+
+  const messengerTabs =
+    document.getElementById("messengerTabs");
+
+  async function initPhone() {
+
+    if (getProgress() < 3) {
+
+      showBCPDAlert(
+        "ДОСТУП ЗАПРЕЩЁН",
+        "Данные телефона пока недоступны. Необходим новый уровень допуска.",
+        "warning"
+      );
+
+      setTimeout(() => {
+        location.replace("desktop.html");
+      }, 4000);
+
+      return;
+    }
+
+    const content =
+      document.getElementById("phoneContent");
+
+    content.hidden = false;
+
+    try {
+
+      phoneDialogs = bcpdVisibleItems(
+        await bcpdLoadData("phone")
+      );
+
+      showPhoneTab("messages");
+
+    } catch (error) {
+
+      messengerBody.textContent =
+        "Не удалось восстановить данные. Обновите страницу.";
+
+      console.error(error);
+
+    }
+  }
+
+  function showPhoneTab(tab) {
+
+    messengerTabs.style.display = "grid";
+
+    const tabs = [
+      "messages",
+      "calls",
+      "contacts"
+    ];
+
+    messengerTabs.querySelectorAll("button")
+      .forEach((button, index) => {
+
+        button.classList.toggle(
+          "active",
+          tabs[index] === tab
+        );
+
+      });
+
+    if (tab === "messages") {
+      renderDialogs();
+    }
+
+    if (tab === "calls") {
+      renderCalls();
+    }
+
+    if (tab === "contacts") {
+      renderContacts();
+    }
+  }
+
+  function renderDialogs() {
+
+    const read = bcpdReadPhone();
+
+    const unread = phoneDialogs.filter(
+      item => !read.has(item.id)
+    ).length;
+
+    messengerBody.innerHTML = `
+
+      <div class="messenger-header">
+
+        <h2>Сообщения</h2>
+
+        <p class="messenger-counter">
+          Непрочитанных диалогов: ${unread}
+        </p>
+
+      </div>
+
+    `;
+
+    phoneDialogs.forEach(dialog => {
+
+      const last =
+        dialog.messages[dialog.messages.length - 1];
+
+      const button =
+        document.createElement("button");
+
+      button.type = "button";
+      button.className = "dialog-row";
+
+      button.innerHTML = `
+
+        <div class="dialog-avatar">
+
+          ${dialog.id.startsWith("unknown")
+            ? "?"
+            : bcpdEscape(dialog.name.charAt(0))}
+
+        </div>
+
+        <div class="dialog-info">
+
+          <span class="dialog-name">
+            ${bcpdEscape(dialog.name)}
+          </span>
+
+          <span class="dialog-preview">
+            ${bcpdEscape(last[1])}
+          </span>
+
+        </div>
+
+        <div>
+
+          <span class="dialog-time">
+            ${bcpdEscape(last[2])}
+          </span>
+
+          ${!read.has(dialog.id)
+            ? '<span class="unread-dot"></span>'
+            : ''}
+
+        </div>
+
+      `;
+
+      button.onclick = () => {
+        openConversation(dialog.id);
+      };
+
+      messengerBody.appendChild(button);
+
+    });
+  }
+
+  function openConversation(id) {
+
+    const dialog = phoneDialogs.find(
+      item => item.id === id
+    );
+
+    if (!dialog) return;
+
+    messengerTabs.style.display = "none";
+
+    messengerBody.innerHTML = `
+
+      <div class="conversation-header">
+
+        <button onclick="showPhoneTab('messages')">
+          ← Назад
+        </button>
+
+        <strong>
+          ${bcpdEscape(dialog.name)}
+        </strong>
+
+      </div>
+
+      ${dialog.date ? `
+        <div class="conversation-date">
+          ${bcpdEscape(dialog.date)}
+        </div>
+      ` : ""}
+
+      <div class="conversation-messages">
+
+        ${dialog.messages.map(message => `
+
+          <div class="message-bubble ${
+            message[0] === "out"
+              ? "sent"
+              : "received"
+          }">
+
+            <div class="message-text">${bcpdEscape(message[1])}</div>
+
+            ${message[2] ? `
+              <span class="message-time">
+                ${bcpdEscape(message[2])}
+              </span>
+            ` : ""}
+
+          </div>
+
+        `).join("")}
+
+      </div>
+
+    `;
+
+    const read = bcpdReadPhone();
+
+    read.add(id);
+
+    localStorage.setItem(
+      BCPD_PHONE_KEY,
+      JSON.stringify([...read])
+    );
+
+  }
+
+  function renderCalls() {
+
+    messengerBody.innerHTML = `
+
+      <div class="messenger-header">
+        <h2>Журнал звонков</h2>
+      </div>
+
+      <div class="phone-call-card">
+
+        <h3>Выписка звонков</h3>
+
+        <p>
+          Восстановленные сведения о входящих
+          и исходящих вызовах.
+        </p>
+
+        <button onclick="openDocument(
+          '../assets/documents/important/calls.png',
+          'Выписка звонков Лины Харпер'
+        )">
+          Открыть выписку
+        </button>
+
+      </div>
+
+    `;
+  }
+
+  function renderContacts() {
+
+    messengerBody.innerHTML = `
+
+      <div class="messenger-header">
+        <h2>Контакты</h2>
+      </div>
+
+    `;
+
+    phoneDialogs.forEach(dialog => {
+
+      const button =
+        document.createElement("button");
+
+      button.className = "dialog-row";
+      button.type = "button";
+
+      button.innerHTML = `
+
+        <div class="dialog-avatar">
+
+          ${dialog.id.startsWith("unknown")
+            ? "?"
+            : bcpdEscape(dialog.name.charAt(0))}
+
+        </div>
+
+        <div class="dialog-info">
+
+          <span class="dialog-name">
+            ${bcpdEscape(dialog.name)}
+          </span>
+
+        </div>
+
+        <span>›</span>
+
+      `;
+
+      button.onclick = () => {
+        openConversation(dialog.id);
+      };
+
+      messengerBody.appendChild(button);
+
+    });
+  }
+
+  initPhone();
+
+</script>
 
 </body>
 </html>
