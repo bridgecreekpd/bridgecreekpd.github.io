@@ -154,6 +154,22 @@
   },
   {
     "level": 8,
+    "title": "Показания свидетелей по синему фургону",
+    "type": "REPORT",
+    "status": "Доступно",
+    "description": "Показания свидетелей и описание транспортного средства. Необходимо изучить полученные сведения.",
+    "file": "assets/documents/reports/branch-van-report-witnesses.png"
+  },
+  {
+    "level": 8,
+    "title": "Характеристики владельцев фургонов",
+    "type": "CASE",
+    "status": "Доступно",
+    "description": "Сведения о шести владельцах транспортных средств. Сопоставьте характеристики автомобилей и их владельцев с показаниями свидетелей.",
+    "file": "assets/documents/interviews/branch-van-suspects.png"
+  },
+  {
+    "level": 9,
     "title": "Досье Томаса Хилла",
     "type": "CASE",
     "status": "Доступно",
@@ -161,15 +177,7 @@
     "file": "assets/documents/interviews/branch-van-early-dossier-thomass-hill.png"
   },
   {
-    "level": 8,
-    "title": "Показания свидетелей по синему фургону",
-    "type": "REPORT",
-    "status": "Доступно",
-    "description": "Свидетели сообщают о синем фургоне, замеченном в районе исчезновений.",
-    "file": "assets/documents/reports/branch-van-report-witnesses.png"
-  },
-  {
-    "level": 8,
+    "level": 9,
     "title": "Отчёт о задержании Томаса Хилла",
     "type": "REPORT",
     "status": "Доступно",
@@ -186,10 +194,10 @@
   },
   {
     "level": 9,
-    "title": "Камера: Райан крадёт пистолет",
+    "title": "Видеозапись из сарая Уоллесов",
     "type": "CCTV",
     "status": "Доступно",
-    "description": "Видео из сарая Уоллесов.",
+    "description": "Восстановленная запись камеры наблюдения. Требуется изучение видеоматериала.",
     "file": "assets/documents/cctv/Ryan-steals-a-gun.mp4"
   },
   {
