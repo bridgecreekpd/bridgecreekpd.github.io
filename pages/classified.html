@@ -178,12 +178,14 @@
 <script src="../js/game.js"></script>
 
 <script>
+  const classifiedContent = document.getElementById("classifiedContent");
+
   if (
     getProgress() < 10 ||
     localStorage.getItem("finalUnlocked") !== "true"
   ) {
 
-    document.querySelector(".workspace").style.display = "none";
+    classifiedContent.hidden = true;
 
     showBCPDAlert(
       "ДОСТУП ЗАПРЕЩЁН",
@@ -194,6 +196,11 @@
     setTimeout(() => {
       location.replace("desktop.html");
     }, 5000);
+
+  } else {
+
+    classifiedContent.hidden = false;
+    classifiedContent.style.display = "block";
 
   }
 </script>
