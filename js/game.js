@@ -295,7 +295,6 @@ function bcpdMarkDocumentRead(path) {
 
   bcpdUpdateArchiveReadStatus();
   bcpdUpdateDesktopEvidenceCount();
-  bcpdUpdateDesktopProfileCount();
 }
 
 // ==========================================
@@ -571,6 +570,7 @@ function updateDesktopProgress() {
     progressText.textContent = percent + "%";
 
     bcpdUpdateDesktopEvidenceCount();
+    bcpdUpdateDesktopProfileCount();
   }
 }
 
