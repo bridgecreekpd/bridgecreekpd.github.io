@@ -957,3 +957,465 @@ footer {
 .case-section ul {
   padding-left: 20px;
 }
+/* =========================================
+   BCPD — МОБИЛЬНАЯ АДАПТАЦИЯ
+   ========================================= */
+
+@media (max-width: 768px) {
+
+  body {
+    font-size: 14px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+  h3 {
+    font-size: 16px;
+  }
+
+  header {
+    padding: 18px;
+  }
+
+  .logo {
+    font-size: 22px;
+    letter-spacing: 1px;
+  }
+
+  .container,
+  .workspace {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Рабочий стол */
+
+  .os-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 16px;
+    border-right: none;
+    border-bottom: 1px solid #1e3a8a;
+  }
+
+  .sidebar-logo {
+    font-size: 26px;
+    margin-bottom: 18px;
+  }
+
+  .sidebar-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sidebar-menu a {
+    padding: 12px 8px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    margin-top: 15px;
+    font-size: 11px;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .topbar h1 {
+    font-size: 22px;
+  }
+
+  .progress-box {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .system-alert {
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Карточки разделов */
+
+  .app-grid,
+  .grid,
+  .lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .app-card,
+  .lab-card {
+    min-width: 0;
+    min-height: 0;
+    padding: 18px;
+  }
+
+  .app-card:hover {
+    transform: none;
+  }
+
+  .app-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+  }
+
+  .app-card button {
+    margin-top: 16px;
+  }
+
+  button {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+    font-size: 14px;
+  }
+
+  /* Терминал доступа */
+
+  .terminal-screen {
+    padding: 14px;
+    min-height: 100dvh;
+  }
+
+  .login-panel {
+    padding: 20px;
+    min-width: 0;
+  }
+
+  .system-label {
+    font-size: 23px;
+    letter-spacing: 1px;
+  }
+
+  .system-subtitle {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .access-input {
+    font-size: 16px;
+  }
+
+  .login-panel button {
+    width: 100%;
+  }
+
+  .success-box,
+  .error-box {
+    padding: 14px;
+  }
+
+  .case-info span {
+    width: auto;
+    margin-right: 6px;
+  }
+
+  /* Подозреваемые */
+
+  #suspectsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #suspectsGrid .card img,
+  #suspectsGrid .locked-silhouette {
+    height: 210px;
+    flex: 0 0 210px;
+  }
+
+  #suspectsGrid .locked-silhouette {
+    font-size: 65px;
+  }
+
+  #suspectsGrid .card .info {
+    padding: 12px;
+  }
+
+  #suspectsGrid h2 {
+    font-size: 16px;
+  }
+
+  #suspectsGrid .tag {
+    font-size: 10px;
+  }
+
+  #suspectsGrid button {
+    width: 100%;
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+
+  .profile-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .profile-card img {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    justify-self: center;
+    object-fit: contain;
+  }
+
+  /* Материалы дела */
+
+  .case-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .case-photo {
+    height: auto;
+    max-height: 400px;
+    object-fit: contain;
+  }
+
+  .case-section {
+    padding: 16px;
+  }
+
+  .case-links {
+    flex-direction: column;
+  }
+
+  /* Журнал расследования */
+
+  .case-journal {
+    padding: 16px;
+  }
+
+  .journal-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .journal-time {
+    font-size: 12px;
+  }
+
+  /* Архив улик */
+
+  .evidence-item {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .evidence-item button {
+    width: 100%;
+  }
+
+  /* Газетный архив */
+
+  .news-card {
+    padding: 18px;
+    border-left-width: 4px;
+  }
+
+  .news-card h2 {
+    font-size: 21px;
+  }
+
+  /* Телефон Лины */
+
+  .phone-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .phone-device {
+    width: 100%;
+    padding: 10px;
+    border-radius: 24px;
+  }
+
+  .phone-screen {
+    min-height: 400px;
+    padding: 12px;
+  }
+
+  .phone-files {
+    padding: 16px;
+  }
+
+  .chat-message {
+    max-width: 90%;
+    font-size: 14px;
+  }
+
+  .file-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Камеры наблюдения */
+
+  .camera-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .camera-preview {
+    min-height: 150px;
+  }
+
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Просмотр документов */
+
+  .document-modal {
+    padding: 8px;
+  }
+
+  .document-window {
+    width: 100%;
+    max-width: 100%;
+    height: 92vh;
+    height: 92dvh;
+  }
+
+  .document-header {
+    padding: 10px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .document-header strong {
+    min-width: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .close-doc {
+    margin: 0;
+    flex-shrink: 0;
+    padding: 10px;
+  }
+
+  .document-frame {
+    min-height: 0;
+    padding: 6px;
+    display: block;
+    overflow: auto;
+  }
+
+  .document-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+  }
+
+  .document-video {
+    width: 100%;
+    height: auto;
+  }
+
+  /* Финальное заключение */
+
+  .decision-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 18px auto !important;
+    padding: 12px !important;
+  }
+
+  .decision-box label {
+    font-size: 16px;
+  }
+
+  .decision-option {
+    padding: 12px;
+    font-size: 16px;
+  }
+
+  .decision-box textarea {
+    width: 100%;
+    font-size: 16px;
+    min-height: 120px;
+  }
+
+  .decision-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .decision-actions button {
+    width: 100%;
+    min-width: 0;
+    margin-top: 8px;
+  }
+
+  /* Финальные материалы */
+
+  .final-banner,
+  .final-footer {
+    padding: 16px !important;
+  }
+
+  .final-footer button {
+    width: 100%;
+  }
+
+  input,
+  textarea,
+  select {
+    max-width: 100%;
+  }
+
+}
+
+/* Очень маленькие экраны */
+
+@media (max-width: 380px) {
+
+  #suspectsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #suspectsGrid .card img,
+  #suspectsGrid .locked-silhouette {
+    height: 280px;
+    flex: 0 0 280px;
+  }
+
+  .workspace,
+  .container {
+    padding: 10px;
+  }
+
+  .login-panel {
+    padding: 14px;
+  }
+
+  .sidebar-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
