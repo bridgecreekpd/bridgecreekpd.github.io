@@ -560,6 +560,7 @@ async function loadSuspects() {
 // ==========================================
 
 function updateDesktopProgress() {
+
   const progressText =
     document.getElementById("progressText");
 
@@ -567,10 +568,13 @@ function updateDesktopProgress() {
   const percent = level * 10;
 
   if (progressText) {
+
     progressText.textContent = percent + "%";
 
     bcpdUpdateDesktopEvidenceCount();
     bcpdUpdateDesktopProfileCount();
+    bcpdUpdateDesktopNewsCount();
+
   }
 }
 
@@ -668,6 +672,7 @@ function resetProgress() {
     localStorage.removeItem("selectedSuspect");
     localStorage.removeItem(BCPD_READ_KEY);
     localStorage.removeItem(BCPD_PROFILE_KEY);
+    localStorage.removeItem(BCPD_NEWS_KEY);
 
     modal.remove();
 
@@ -894,43 +899,191 @@ async function loadEvidence() {
 // ГАЗЕТНЫЙ АРХИВ
 // ==========================================
 
+const BCPD_NEWS_KEY = "bridgeCreekReadNews";
+
+function bcpdReadNews() {
+  try {
+    return new Set(
+      JSON.parse(
+        localStorage.getItem(BCPD_NEWS_KEY) || "[]"
+      )
+    );
+  } catch (error) {
+    return new Set();
+  }
+}
+
+function bcpdNewsKey(item) {
+  return item.date + "|" + item.title;
+}
+
 async function loadNews() {
+
   const list = document.getElementById("newsList");
 
   if (!list) return;
 
-  const progress = getProgress();
+  try {
 
-  const response = await fetch("../data/news.json");
-  const news = await response.json();
+    const news = await bcpdLoadData("news");
 
-  list.innerHTML = "";
+    const read = bcpdReadNews();
 
-  news.forEach(item => {
+    const visibleNews = bcpdVisibleItems(news)
+      .reverse()
+      .sort((a, b) => b.level - a.level);
 
-    if (item.level <= progress) {
+    list.innerHTML = "";
 
-      list.innerHTML += `
-        <article class="news-card">
+    visibleNews.forEach(item => {
 
-          <div class="news-date">
-            ${item.date}
-          </div>
+      const key = bcpdNewsKey(item);
 
-          <h2>${item.title}</h2>
+      const isUnread = !read.has(key);
 
-          <p class="news-source">
-            ${item.source}
-          </p>
+      const article = document.createElement("article");
 
-          <p>${item.text}</p>
+      article.className = "news-card";
 
-        </article>
+      if (isUnread) {
+        article.style.borderLeft = "5px solid #2563eb";
+      }
+
+      article.innerHTML = `
+
+        <div class="news-read-status" style="
+          font-family:Arial,sans-serif;
+          font-size:11px;
+          font-weight:bold;
+          color:${isUnread ? "#2563eb" : "#64748b"};
+          margin-bottom:12px;
+        ">
+          ${isUnread
+            ? "● НОВАЯ ПУБЛИКАЦИЯ"
+            : "✓ Прочитано"}
+        </div>
+
+        <div class="news-date">
+          ${bcpdEscape(item.date)}
+        </div>
+
+        <h2>${bcpdEscape(item.title)}</h2>
+
+        <p class="news-source">
+          ${bcpdEscape(item.source)}
+        </p>
+
+        <p>${bcpdEscape(item.text)}</p>
+
+        <button
+          type="button"
+          style="
+            margin-top:18px;
+            font-family:Arial,sans-serif;
+            display:${isUnread ? "inline-block" : "none"};
+          "
+        >
+          Отметить прочитанным
+        </button>
+
       `;
-    }
-  });
+
+      const button = article.querySelector("button");
+
+      button.onclick = () => {
+
+        const currentRead = bcpdReadNews();
+
+        currentRead.add(key);
+
+        localStorage.setItem(
+          BCPD_NEWS_KEY,
+          JSON.stringify([...currentRead])
+        );
+
+        article.style.borderLeft = "";
+
+        const status = article.querySelector(
+          ".news-read-status"
+        );
+
+        status.textContent = "✓ Прочитано";
+
+        status.style.color = "#64748b";
+
+        button.style.display = "none";
+
+        bcpdUpdateDesktopNewsCount();
+
+      };
+
+      list.appendChild(article);
+
+    });
+
+  } catch (error) {
+
+    list.textContent =
+      "Не удалось загрузить газетный архив.";
+
+    console.error(error);
+
+  }
 }
 
+async function bcpdUpdateDesktopNewsCount() {
+
+  const card = [...document.querySelectorAll(".app-card")]
+    .find(item =>
+      item.querySelector("h2")?.textContent.trim() ===
+      "Газетный архив"
+    );
+
+  if (!card) return;
+
+  try {
+
+    const news = bcpdVisibleItems(
+      await bcpdLoadData("news")
+    );
+
+    const read = bcpdReadNews();
+
+    const unread = news.filter(
+      item => !read.has(bcpdNewsKey(item))
+    ).length;
+
+    let label = card.querySelector(".bcpd-news-count");
+
+    if (!label) {
+
+      label = document.createElement("p");
+
+      label.className = "bcpd-news-count";
+
+      label.style.cssText = `
+        color:#93c5fd;
+        font-size:12px;
+        font-weight:bold;
+      `;
+
+      card.insertBefore(
+        label,
+        card.querySelector("button")
+      );
+
+    }
+
+    label.textContent = unread
+      ? `Непрочитанных публикаций: ${unread}`
+      : "Все публикации прочитаны";
+
+  } catch (error) {
+
+    console.error(error);
+
+  }
+}
 // ==========================================
 // ОТКРЫТИЕ ДОСЬЕ
 // ==========================================
