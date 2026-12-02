@@ -48,14 +48,14 @@
     "description": "Переписка Лины с Марком.",
     "file": "assets/documents/phone/correspondence-mark-wallace.png"
   },
-  {
-    "level": 3,
-    "title": "Дело ребёнка Лины",
-    "type": "MEDICAL",
-    "status": "Доступно",
-    "description": "Медицинское дело ребёнка Лины. В документах указана необходимость дорогостоящей операции.",
-    "file": "assets/documents/important/baby.png"
-  },
+{
+  "level": 3,
+  "type": "MEDICAL",
+  "title": "Медицинское заключение",
+  "description": "Медицинская выписка по ребёнку Лины Харпер.",
+  "file": "assets/documents/medical/lina-baby-medical-file.png"
+  
+},
   {
     "level": 3,
     "title": "Выписка звонков",
