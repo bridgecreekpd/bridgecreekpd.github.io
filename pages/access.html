@@ -5,6 +5,120 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Код доступа</title>
   <link rel="stylesheet" href="../assets/css/style.css">
+
+  <style>
+    #hintPanel {
+      margin-top: 25px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    #hintPanel summary {
+      padding: 18px;
+      color: #93c5fd;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .hint-content {
+      padding: 0 18px 18px;
+    }
+
+    .hint-stage {
+      font-size: 12px;
+      color: #60a5fa;
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+    }
+
+    .hint-item {
+      background: #1e293b;
+      border-left: 3px solid #60a5fa;
+      padding: 14px;
+      margin: 12px 0;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+
+    .hint-number {
+      display: block;
+      color: #93c5fd;
+      font-weight: bold;
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    #hintPanel button {
+      width: 100%;
+      margin-top: 10px;
+      box-sizing: border-box;
+    }
+
+    .hint-warning {
+      color: #fbbf24;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 15px;
+    }
+
+    .hint-answer {
+      padding: 18px;
+      border: 1px solid #60a5fa;
+      background: #080f20;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .hint-answer strong {
+      display: block;
+      font-size: 25px;
+      letter-spacing: 3px;
+      color: #93c5fd;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .envelope-permission {
+      background: #064e3b;
+      border: 1px solid #22c55e;
+      padding: 18px;
+      margin: 20px 0;
+      color: #d1fae5;
+      line-height: 1.6;
+    }
+
+    .envelope-permission strong {
+      display: block;
+      color: #4ade80;
+      margin-bottom: 7px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      #hintPanel summary {
+        padding: 14px;
+      }
+
+      .hint-content {
+        padding: 0 12px 12px;
+      }
+
+      .hint-item {
+        padding: 12px;
+        font-size: 14px;
+      }
+
+      .hint-answer strong {
+        font-size: 21px;
+      }
+    }
+  </style>
 </head>
 
 <body class="terminal-body">
@@ -14,23 +128,96 @@
   <section class="login-panel">
 
     <div class="system-label">ACCESS TERMINAL</div>
-    <div class="system-subtitle">BRIDGE CREEK POLICE DATABASE</div>
+
+    <div class="system-subtitle">
+      BRIDGE CREEK POLICE DATABASE
+    </div>
 
     <div class="terminal-line"></div>
 
-    <p>Введите код доступа из конверта, чтобы открыть новые материалы расследования.</p>
+    <p id="currentStageText" class="hint-stage"></p>
+
+    <p>
+      Выполните задание текущего конверта.
+      Введите полученный код для открытия следующего
+      этапа расследования.
+    </p>
 
     <br>
 
-    <input id="accessCode" class="access-input" type="text" placeholder="ENTER ACCESS CODE">
+    <input
+      id="accessCode"
+      class="access-input"
+      type="text"
+      placeholder="Введите код доступа"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+    >
 
-    <button onclick="checkAccessCode()">Проверить код</button>
-    <button onclick="location.href='desktop.html'">Вернуться на рабочий стол</button>
+    <button id="checkCodeButton" type="button">
+      Проверить код
+    </button>
+
+    <button onclick="location.href='desktop.html'">
+      Вернуться на рабочий стол
+    </button>
 
     <div id="accessResult"></div>
 
+    <details id="hintPanel">
+
+      <summary>
+        Нужна помощь? — Подсказки к заданию
+      </summary>
+
+      <div class="hint-content">
+
+        <p id="hintStage" class="hint-stage"></p>
+
+        <p style="color:#94a3b8; font-size:13px; line-height:1.6;">
+          Используйте подсказки только в том случае,
+          если не можете самостоятельно выполнить
+          задание текущего этапа.
+        </p>
+
+        <div id="hintList"></div>
+
+        <button id="nextHintButton" type="button">
+          Открыть подсказку 1 из 3
+        </button>
+
+        <button id="solutionButton" type="button" hidden>
+          Запросить готовое решение
+        </button>
+
+        <div id="solutionConfirm" hidden>
+
+          <p class="hint-warning">
+            Внимание! Вы собираетесь открыть готовый
+            ответ на текущее задание.
+            Самостоятельное решение загадки после этого
+            будет невозможно.
+          </p>
+
+          <button id="confirmSolutionButton" type="button">
+            Показать решение
+          </button>
+
+          <button id="cancelSolutionButton" type="button">
+            Продолжить самостоятельно
+          </button>
+
+        </div>
+
+        <div id="solutionResult" hidden></div>
+
+      </div>
+
+    </details>
+
     <div class="terminal-footer">
-      Все попытки доступа фиксируются в системе BCPD.
+      BCPD • SECURE INVESTIGATION NETWORK
     </div>
 
   </section>
@@ -38,6 +225,368 @@
 </main>
 
 <script src="../js/game.js"></script>
+
+<script>
+
+const envelopeHelp = {
+
+  1: {
+    title: "Пролог",
+    hints: [
+      "Изучите первичный полицейский отчёт в архиве улик.",
+      "Не перепутайте дату инцидента с датой составления отчёта.",
+      "Запишите день и месяц инцидента, затем последние четыре цифры номера дела. Формат: ДДММ-XXXX."
+    ]
+  },
+
+  2: {
+    title: "Тело",
+    hints: [
+      "Изучите судебно-медицинский отчёт.",
+      "Обратите внимание на предполагаемый интервал наступления смерти.",
+      "Запишите начало и конец интервала без двоеточий, разделив их дефисом. Формат: ЧЧММ-ЧЧММ."
+    ]
+  },
+
+  3: {
+    title: "Её жизнь",
+    hints: [
+      "Изучите переписки Лины, особенно разговоры о деньгах.",
+      "Найдите человека, которому Лина угрожала раскрытием тайны.",
+      "Найдите исходящий звонок этому человеку. Соедините время звонка и его продолжительность. Формат: ЧЧММ-ММСС."
+    ]
+  },
+
+  4: {
+    title: "Конфликт",
+    hints: [
+      "Изучите переписку с Кайлом, показания свидетелей и архив камер.",
+      "Установите, кто назначил встречу, что произошло после конфликта и с кем Лина уехала.",
+      "Отметьте правильные ответы в бумажном задании и запишите четыре соответствующие цифры по порядку."
+    ]
+  },
+
+  5: {
+    title: "Стрельба",
+    hints: [
+      "Изучите медицинский отчёт Кайла, повторный допрос Франка и баллистический отчёт.",
+      "Разделите установленные факты и неподтверждённые предположения.",
+      "Сопоставьте четыре утверждения на бланке с источниками доказательств. Запишите соответствующие латинские буквы по порядку."
+    ]
+  },
+
+  6: {
+    title: "Велосипед",
+    hints: [
+      "Контрольные образцы отпечатков находятся в досье персонажей.",
+      "Сравните форму отпечатков, направление линий и их центральные участки.",
+      "Запишите цифровые идентификаторы совпавших образцов в порядке А, затем B. Формат: FP-XXXX."
+    ]
+  },
+
+  7: {
+    title: "Священник",
+    hints: [
+      "Откройте образцы ДНК в лаборатории или используйте бумажный документ.",
+      "Сначала найдите часть генетического материала ребёнка, совпадающую с образцом матери. Оставшуюся часть сравните с образцами кандидатов.",
+      "Откройте досье установленного отца и узнайте его возраст. Запишите имя латиницей, дефис и возраст. Формат: ИМЯ-ВОЗРАСТ."
+    ]
+  },
+
+  8: {
+    title: "Синий фургон",
+    hints: [
+      "Изучите показания свидетелей и характеристики шести владельцев фургонов.",
+      "Обратите внимание на цвет кузова, боковые окна, состояние задних дверей и регистрационного номера.",
+      "Запишите фамилию подходящего владельца латиницей, дефис и его двухзначный идентификатор."
+    ]
+  },
+
+  9: {
+    title: "Новые обстоятельства",
+    hints: [
+      "Повторно изучите собранные доказательства. Не воспринимайте признание подозреваемого как неопровержимое доказательство.",
+      "Сопоставьте показания Марка Уоллеса с видеозаписью из сарая.",
+      "Разделите утверждения на подтверждённые, опровергнутые и недоказанные. Запишите шесть латинских букв по порядку."
+    ]
+  }
+
+};
+
+let activeHelpStage = 1;
+let revealedHints = 0;
+
+const hintPanel = document.getElementById("hintPanel");
+const hintList = document.getElementById("hintList");
+const hintStage = document.getElementById("hintStage");
+
+const nextHintButton =
+  document.getElementById("nextHintButton");
+
+const solutionButton =
+  document.getElementById("solutionButton");
+
+const solutionConfirm =
+  document.getElementById("solutionConfirm");
+
+const solutionResult =
+  document.getElementById("solutionResult");
+
+const confirmSolutionButton =
+  document.getElementById("confirmSolutionButton");
+
+const cancelSolutionButton =
+  document.getElementById("cancelSolutionButton");
+
+const checkCodeButton =
+  document.getElementById("checkCodeButton");
+
+function updateHintPanel() {
+
+  activeHelpStage = getProgress();
+  revealedHints = 0;
+
+  hintList.innerHTML = "";
+  solutionResult.innerHTML = "";
+
+  solutionResult.hidden = true;
+  solutionConfirm.hidden = true;
+  solutionButton.hidden = true;
+
+  nextHintButton.hidden = false;
+  nextHintButton.textContent =
+    "Открыть подсказку 1 из 3";
+
+  hintPanel.open = false;
+
+  if (activeHelpStage >= 10) {
+
+    hintPanel.hidden = true;
+
+    document.getElementById("currentStageText").textContent =
+      "ЭТАП 10 — ФИНАЛ. СИСТЕМА ОЖИДАЕТ ЗАКЛЮЧЕНИЯ ДЕТЕКТИВА.";
+
+    return;
+
+  }
+
+  const help = envelopeHelp[activeHelpStage];
+
+  if (!help) {
+    hintPanel.hidden = true;
+    return;
+  }
+
+  hintPanel.hidden = false;
+
+  const stageNumber =
+    String(activeHelpStage).padStart(2, "0");
+
+  const title =
+    "ЭТАП " + stageNumber + " — " + help.title.toUpperCase();
+
+  hintStage.textContent = title;
+
+  document.getElementById("currentStageText").textContent =
+    "ТЕКУЩИЙ " + title;
+
+}
+
+nextHintButton.onclick = () => {
+
+  const help = envelopeHelp[activeHelpStage];
+
+  if (!help || revealedHints >= 3) return;
+
+  const hint = document.createElement("div");
+
+  hint.className = "hint-item";
+
+  const number = document.createElement("span");
+
+  number.className = "hint-number";
+
+  number.textContent =
+    "ПОДСКАЗКА " + (revealedHints + 1);
+
+  hint.appendChild(number);
+
+  hint.appendChild(
+    document.createTextNode(help.hints[revealedHints])
+  );
+
+  hintList.appendChild(hint);
+
+  revealedHints++;
+
+  if (revealedHints >= 3) {
+
+    nextHintButton.hidden = true;
+    solutionButton.hidden = false;
+
+  } else {
+
+    nextHintButton.textContent =
+      "Открыть подсказку " +
+      (revealedHints + 1) +
+      " из 3";
+
+  }
+
+};
+
+solutionButton.onclick = () => {
+
+  solutionConfirm.hidden = false;
+  solutionButton.hidden = true;
+
+};
+
+cancelSolutionButton.onclick = () => {
+
+  solutionConfirm.hidden = true;
+  solutionButton.hidden = false;
+
+};
+
+confirmSolutionButton.onclick = async () => {
+
+  const requestedStage = activeHelpStage;
+
+  confirmSolutionButton.disabled = true;
+
+  try {
+
+    const response = await fetch(
+      "../data/envelopes.json?v=" + Date.now()
+    );
+
+    if (!response.ok) {
+      throw new Error("Не удалось получить данные.");
+    }
+
+    const envelopes = await response.json();
+
+    const nextEnvelope = envelopes.find(
+      item => Number(item.id) === requestedStage + 1
+    );
+
+    if (!nextEnvelope) {
+      throw new Error("Решение не найдено.");
+    }
+
+    if (getProgress() !== requestedStage) return;
+
+    solutionResult.innerHTML = "";
+
+    const answer = document.createElement("div");
+    answer.className = "hint-answer";
+
+    const label = document.createElement("span");
+    label.textContent = "КОД ДОСТУПА";
+
+    const code = document.createElement("strong");
+    code.textContent = nextEnvelope.code;
+
+    answer.appendChild(label);
+    answer.appendChild(code);
+
+    solutionResult.appendChild(answer);
+
+    solutionResult.hidden = false;
+    solutionConfirm.hidden = true;
+
+  } catch (error) {
+
+    solutionResult.textContent =
+      "Не удалось загрузить решение. Попробуйте ещё раз.";
+
+    solutionResult.hidden = false;
+
+  } finally {
+
+    confirmSolutionButton.disabled = false;
+
+  }
+
+};
+
+async function submitEnvelopeCode() {
+
+  if (checkCodeButton.disabled) return;
+
+  const previousLevel = getProgress();
+
+  checkCodeButton.disabled = true;
+
+  try {
+
+    await checkAccessCode();
+
+    const newLevel = getProgress();
+
+    if (newLevel > previousLevel) {
+
+      const successBox = document.querySelector(
+        "#accessResult .success-box"
+      );
+
+      if (successBox) {
+
+        const permission = document.createElement("div");
+
+        permission.className = "envelope-permission";
+
+        const heading = document.createElement("strong");
+
+        heading.textContent = "РАЗРЕШЕНИЕ ПОЛУЧЕНО";
+
+        const message = document.createElement("span");
+
+        message.textContent =
+          "Вы можете вскрыть физический конверт № " +
+          String(newLevel).padStart(2, "0") +
+          " и приступить к следующему заданию.";
+
+        permission.appendChild(heading);
+        permission.appendChild(message);
+
+        successBox.insertBefore(
+          permission,
+          successBox.querySelector("button")
+        );
+
+      }
+
+      updateHintPanel();
+
+    }
+
+  } finally {
+
+    checkCodeButton.disabled = false;
+
+  }
+
+}
+
+checkCodeButton.onclick = submitEnvelopeCode;
+
+document.getElementById("accessCode")
+  .addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+
+      event.preventDefault();
+      submitEnvelopeCode();
+
+    }
+
+  });
+
+updateHintPanel();
+
+</script>
 
 </body>
 </html>
