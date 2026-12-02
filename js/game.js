@@ -1330,7 +1330,182 @@ function openDocument(filePath, title) {
   viewer.appendChild(media);
 
   modal.style.display = "flex";
+  // ==========================================
+  // BCPD — МАСШТАБИРОВАНИЕ ДОКУМЕНТОВ
+  // ==========================================
 
+  const oldZoomToolbar =
+    document.getElementById("bcpdZoomToolbar");
+
+  if (oldZoomToolbar) {
+    oldZoomToolbar.remove();
+  }
+
+  viewer.style.display = "";
+  viewer.style.minHeight = "0";
+
+  if (!isVideo) {
+
+    let zoom = 100;
+
+    const toolbar = document.createElement("div");
+
+    toolbar.id = "bcpdZoomToolbar";
+
+    toolbar.style.cssText = `
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-wrap:wrap;
+      flex-shrink:0;
+      gap:12px;
+      padding:10px;
+      background:#111827;
+      border-bottom:1px solid #334155;
+      color:#e2e8f0;
+    `;
+
+    toolbar.innerHTML = `
+      <button type="button" id="bcpdZoomOut">
+        −
+      </button>
+
+      <strong id="bcpdZoomValue">
+        100%
+      </strong>
+
+      <button type="button" id="bcpdZoomIn">
+        +
+      </button>
+
+      <button type="button" id="bcpdZoomReset">
+        Вписать
+      </button>
+    `;
+
+    toolbar.querySelectorAll("button").forEach(button => {
+
+      button.style.cssText = `
+        margin:0;
+        padding:10px 16px;
+        width:auto;
+        min-width:42px;
+        font-size:14px;
+        flex:0 0 auto;
+      `;
+
+    });
+
+    viewer.before(toolbar);
+
+    viewer.style.display = "block";
+    viewer.scrollTop = 0;
+    viewer.scrollLeft = 0;
+
+    media.style.display = "block";
+    media.style.maxWidth = "none";
+    media.style.maxHeight = "none";
+    media.style.height = "auto";
+    media.style.margin = "0 auto";
+    media.style.cursor = "zoom-in";
+
+    const zoomValue =
+      toolbar.querySelector("#bcpdZoomValue");
+
+    const zoomIn =
+      toolbar.querySelector("#bcpdZoomIn");
+
+    const zoomOut =
+      toolbar.querySelector("#bcpdZoomOut");
+
+    const zoomReset =
+      toolbar.querySelector("#bcpdZoomReset");
+
+    function applyZoom() {
+
+      if (!media.naturalWidth) return;
+
+      const style = getComputedStyle(viewer);
+
+      const availableWidth = Math.max(
+        1,
+        viewer.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight)
+      );
+
+      const availableHeight = Math.max(
+        1,
+        viewer.clientHeight -
+        parseFloat(style.paddingTop) -
+        parseFloat(style.paddingBottom)
+      );
+
+      const ratio =
+        media.naturalWidth / media.naturalHeight;
+
+      const fitWidth = window.matchMedia(
+        "(max-width: 768px)"
+      ).matches
+        ? availableWidth
+        : Math.min(
+            availableWidth,
+            availableHeight * ratio
+          );
+
+      media.style.width =
+        (fitWidth * zoom / 100) + "px";
+
+      zoomValue.textContent = zoom + "%";
+
+      zoomOut.disabled = zoom <= 100;
+      zoomIn.disabled = zoom >= 400;
+
+      media.style.cursor =
+        zoom === 100 ? "zoom-in" : "zoom-out";
+
+      if (zoom === 100) {
+
+        viewer.scrollTop = 0;
+        viewer.scrollLeft = 0;
+
+      }
+
+    }
+
+    zoomIn.onclick = () => {
+
+      zoom = Math.min(400, zoom + 50);
+      applyZoom();
+
+    };
+
+    zoomOut.onclick = () => {
+
+      zoom = Math.max(100, zoom - 50);
+      applyZoom();
+
+    };
+
+    zoomReset.onclick = () => {
+
+      zoom = 100;
+      applyZoom();
+
+    };
+
+    media.onclick = () => {
+
+      zoom = zoom === 100 ? 200 : 100;
+      applyZoom();
+
+    };
+
+    media.addEventListener("load", applyZoom, {
+      once: true
+    });
+
+  }
   media.src = filePath;
 }
 
